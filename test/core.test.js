@@ -177,6 +177,10 @@ describe('arena, experiments, bench', () => {
     assert.ok(rows.every((r) => r.vram_mib > 0 && r.gen_tps > 0));
     const fit = await t.post('/api/models/fit', { model: 'fake:chat', numCtx: 8192 });
     assert.equal(fit.json.source, 'measured');
+    const m = (await t.get('/api/models')).json.find((x) => x.name === 'fake:chat');
+    assert.ok(m.measured.length >= 2 && m.measured.every((p) => p.genTps > 0), 'bench points carry tok/s for the Table estimate');
+    const { config: cfg } = (await t.get('/api/status')).json;
+    assert.ok(cfg.charsPerTokenEstimate > 0 && cfg.defaultNumPredict > 0 && cfg.tokenEstimateDebounceMs > 0);
   });
 });
 

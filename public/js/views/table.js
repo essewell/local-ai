@@ -10,6 +10,7 @@ import { AgentArt } from '../ui/art.js';
 import { Card, ctxK, toolsOf } from '../ui/card.js';
 import { ManaPool, Meter, gb } from '../ui/mana.js';
 import { ErrorCard } from '../ui/error-card.js';
+import { PlanPickers, TokenEstimate, useModels, useStatusConfig, costText } from '../ui/cast-plan.js';
 import { RunStream, digest, useStickToBottom } from '../ui/run-stream.js';
 
 const SELECTED_KEY = 'local-ai:selected-agent';
@@ -132,7 +133,7 @@ function Fact({ k, children }) {
   return html`<div class="fact"><dt>${k}</dt><dd>${children}</dd></div>`;
 }
 
-function Facts({ run, agent, dg, status }) {
+function Facts({ run, agent, dg, status, plan }) {
   const numCtx = run?.num_ctx ?? agent?.num_ctx;
   const s = dg.stats;
   const live = s?.live;
@@ -143,6 +144,10 @@ function Facts({ run, agent, dg, status }) {
   const spill = dg.load?.spillMiB;
   return html`<aside class="facts" aria-label="Run facts">
     <dl>
+      ${plan ? html`<${Fact} k="Next cast">
+        <span class="v v-plan"><code>${plan.model}</code></span>
+        <span class="fact-sub">${ctxK(plan.num_ctx)} ctx${plan.fit ? ` · ${costText(plan.fit)} of VRAM${plan.fit.fits === false ? `, ${gb(plan.fit.spillMiB)} GB spills` : ''}` : ''}</span>
+      </${Fact}>` : null}
       <${Fact} k="Context">
         <span class="v">${ctxUsed != null ? `${live && !dg.done ? '~' : ''}${fmt.format(ctxUsed)}` : '—'} <small>/ ${numCtx ? fmt.format(numCtx) : '—'}</small></span>
         <${Meter} value=${ctxUsed ?? 0} max=${numCtx ?? 1} label="Context used" tone=${ctxUsed && numCtx && ctxUsed / numCtx > 0.9 ? 'danger' : 'teal'} />
@@ -177,7 +182,7 @@ function Facts({ run, agent, dg, status }) {
 }
 
 // ---- cast bar: prompt + fit check + overcast confirmation ----
-function CastBar({ agent, fitEntry, paused, onCast, castState }) {
+function CastBar({ agent, fitEntry, paused, onCast, castState, planner }) {
   const { text, setText, busy, error, overcast, setOvercast, clearError } = castState;
   const ref = useRef(null);
   const missing = fitEntry?.error?.code === 'MODEL_MISSING' ? fitEntry.error : null;
@@ -185,11 +190,18 @@ function CastBar({ agent, fitEntry, paused, onCast, castState }) {
   const onKey = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onCast(false); } };
   const suggestion = suggestFor(agent);
   return html`<form class="cast" onSubmit=${submit} aria-label="Cast the selected card">
-    <div class="cast-row">
+    <div class="cast-head">
       <label class="cast-label" for="prompt">Cast <b>${agent?.name ?? 'a card'}</b></label>
-      <textarea id="prompt" ref=${ref} rows="2" value=${text} placeholder=${`e.g. ${suggestion}`} disabled=${!agent}
-        aria-keyshortcuts="/" aria-describedby="cast-hint"
-        onInput=${(e) => { setText(e.currentTarget.value); if (error) clearError(); }} onKeyDown=${onKey}></textarea>
+      ${agent ? html`<${PlanPickers} agent=${agent} models=${planner.models} cfg=${planner.cfg} locked=${planner.locked} onPlan=${planner.onPlan} />` : null}
+    </div>
+    ${planner.error ? html`<${ErrorCard} error=${planner.error} compact />` : null}
+    <div class="cast-row">
+      <div class="cast-input">
+        <textarea id="prompt" ref=${ref} rows="2" value=${text} placeholder=${`e.g. ${suggestion}`} disabled=${!agent}
+          aria-keyshortcuts="/" aria-describedby="cast-hint"
+          onInput=${(e) => { setText(e.currentTarget.value); if (error) clearError(); }} onKeyDown=${onKey}></textarea>
+        <${TokenEstimate} agent=${agent} text=${text} model=${planner.model} cfg=${planner.cfg} />
+      </div>
       <div class="cast-go">
         <${Button} type="submit" variant="gold" icon="cast" busy=${busy} disabled=${busy || !agent}>${busy ? 'Casting…' : 'Cast'}</${Button}>
         <span id="cast-hint" class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
@@ -317,6 +329,10 @@ export default function Table() {
   const [busy, setBusy] = useState(false);
   const [castErr, setCastErr] = useState(null);
   const [overcast, setOvercast] = useState(null);
+  const [planErr, setPlanErr] = useState(null);
+  const patchSeq = useRef(new Map());
+  const cfg = useStatusConfig();
+  const { models } = useModels();
 
   const loadAgents = useCallback(() => api.get('/api/agents').then((a) => { setAgents(a); setAgentsErr(null); }, (e) => { setAgents([]); setAgentsErr(e); }), []);
   useEffect(() => { loadAgents(); }, []);
@@ -329,7 +345,7 @@ export default function Table() {
   const runAgent = run ? byId.get(run.agent_id) : null;
   const selected = byId.get(selectedId) ?? runAgent ?? agents?.[0] ?? null;
   const shownAgent = runAgent ?? (run ? null : selected);
-  const select = (a) => { setSelectedId(a.id); localStorage.setItem(SELECTED_KEY, a.id); setOvercast(null); setCastErr(null); };
+  const select = (a) => { setSelectedId(a.id); localStorage.setItem(SELECTED_KEY, a.id); setOvercast(null); setCastErr(null); setPlanErr(null); };
   const selectedFit = useFit(selected?.model, selected?.num_ctx);
 
   const dg = useMemo(() => {
@@ -342,6 +358,31 @@ export default function Table() {
   const onScroll = useStickToBottom(wrap, `${run?.id}:${liveRun.events.length}`);
   const streaming = status === 'running';
   const loadedNames = useMemo(() => new Set((gpu?.loaded ?? []).map((m) => m.name)), [gpu?.loaded]);
+
+  // Optimistic: the hand shows the new model and context at once; the server's row then replaces ours.
+  const onPlan = useCallback(async (agent, patch) => {
+    const seq = (patchSeq.current.get(agent.id) ?? 0) + 1;
+    patchSeq.current.set(agent.id, seq);
+    const mine = () => patchSeq.current.get(agent.id) === seq;
+    setPlanErr(null);
+    setAgents((l) => l.map((a) => (a.id === agent.id ? { ...a, ...patch } : a)));
+    try {
+      const saved = await api.post(`/api/agents/update?id=${encodeURIComponent(agent.id)}`, patch);
+      if (mine()) setAgents((l) => l.map((a) => (a.id === saved.id ? saved : a)));
+    } catch (e) {
+      if (!mine()) return;
+      setAgents((l) => l.map((a) => (a.id === agent.id ? agent : a)));
+      setPlanErr(e);
+    }
+  }, []);
+  const locked = !!selected && ((run?.agent_id === selected.id && ACTIVE.has(status))
+    || [queue?.current, ...(queue?.pending ?? [])].some((j) => j?.kind === 'run' && j.label === selected.name));
+  const selModel = models?.find((m) => m.name === selected?.model) ?? null;
+  const planned = selected && selectedFit?.fit ? selectedFit.fit : null;
+  const preview = selected && planned && !loadedNames.has(selected.model) ? { name: selected.name, fit: planned } : null;
+  // Facts describe the finished run; when the card has been re-planned since, say what the next cast will use.
+  const nextPlan = run && selected && run.agent_id === selected.id && !ACTIVE.has(status) && (selected.model !== run.model || selected.num_ctx !== run.num_ctx)
+    ? { model: selected.model, num_ctx: selected.num_ctx, fit: planned } : null;
 
   const cast = async (allowSpill, opts = {}) => {
     const agent = opts.agent ?? selected;
@@ -393,13 +434,14 @@ export default function Table() {
         ${header ? html`<${AgentArt} seed=${header.avatar_seed} class="avatar" />` : html`<span class="avatar avatar-blank" aria-hidden="true"></span>`}
         <div class="run-title">
           <h1 id="run-h">${header?.name ?? 'The table is set'}</h1>
-          <p class="meta">${header ? html`<code>${header.model}</code> · ${ctxK(run?.num_ctx ?? header.num_ctx)} ctx` : 'Deal a hand to start'}${run
+          <p class="meta">${header ? html`<code>${run?.model ?? header.model}</code> · ${ctxK(run?.num_ctx ?? header.num_ctx)} ctx` : 'Deal a hand to start'}${run
             ? html` · ${run.kind !== 'run' ? `${run.label ?? run.kind} · ` : ''}${run.started_at ? `started ${clock(run.started_at)}` : `cast ${clock(run.created_at)}`}` : ''}</p>
         </div>
         <${StateChip} status=${status} dg=${dg} />
         ${ACTIVE.has(status) ? html`<${Button} variant="stop" icon="stop" onClick=${stop}>Stop</${Button}>` : null}
       </header>
       <${CastBar} agent=${selected} fitEntry=${selectedFit} paused=${queue?.paused} onCast=${onCast}
+        planner=${{ models, cfg, locked, onPlan, error: planErr, model: selModel }}
         castState=${{ text, setText, busy, error: castErr, clearError: () => setCastErr(null), overcast, setOvercast }} />
       <div class="run-body">
         <div class="stream-wrap" ref=${wrap} onScroll=${onScroll} aria-live="polite" aria-busy=${liveRun.loading || ACTIVE.has(status) ? 'true' : 'false'} aria-label="Run output">
@@ -414,12 +456,12 @@ export default function Table() {
                   <span>Try with ${selected.name}</span><q>${suggestFor(selected)}</q></button>` : null}
               </div>`}
         </div>
-        <${Facts} run=${run} agent=${shownAgent ?? selected} dg=${dg} status=${status} />
+        <${Facts} run=${run} agent=${shownAgent ?? selected} dg=${dg} status=${status} plan=${nextPlan} />
       </div>
     </section>
 
     <div class="side">
-      <${ManaPool} budget=${gpu?.budget} queue=${queue} loaded=${gpu?.loaded ?? []} />
+      <${ManaPool} budget=${gpu?.budget} queue=${queue} loaded=${gpu?.loaded ?? []} preview=${preview} />
       <${OnDeck} queue=${queue} />
       <${Alerts} />
       <${RecentReplays} />

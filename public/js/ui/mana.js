@@ -12,7 +12,7 @@ function cover(i, a, b) {
   return hi > lo ? { left: (lo - i) * 100, width: (hi - lo) * 100 } : { left: Math.max(0, Math.min(1, a - i)) * 100, width: 0 };
 }
 
-export function ManaPool({ budget, queue, loaded = [] }) {
+export function ManaPool({ budget, queue, loaded = [], preview = null }) {
   const pips = budget ? Math.max(1, Math.round(budget.totalMiB / GB)) : 12;
   const d = budget ? budget.desktopMiB / GB : 0;
   const w = budget ? budget.weightsMiB / GB : 0;
@@ -25,17 +25,33 @@ export function ManaPool({ budget, queue, loaded = [] }) {
     : 'No VRAM reading available.';
   const waiting = queue?.pending?.length ?? 0;
 
+  // "If cast" ghosts: the model would load right after the desktop's share (whatever Ollama holds now is swapped out).
+  const pf = preview?.fit;
+  let ghost = null;
+  if (pf && budget && pf.availableMiB != null) {
+    const edge = d + pf.availableMiB / GB, w = Math.min(pf.weightsMiB, pf.needMiB) / GB, end = d + pf.needMiB / GB;
+    ghost = {
+      segs: [['gweights', d, Math.min(d + w, edge)], ['gcontext', d + w, Math.min(end, edge)], ['gover', Math.min(end, edge), Math.min(end, pips)]],
+      left: Math.max(0, (pf.availableMiB - pf.needMiB) / GB), spill: pf.spillMiB,
+    };
+  }
+
   return html`<section class="panel pool-panel" aria-labelledby="pool-h">
     <h2 id="pool-h">Mana pool</h2>
     <p class="sub">${budget ? `${shortGpu(budget.name)} · ${gb(budget.totalMiB)} GB · 1 pip = 1 GB` : 'Waiting for a VRAM reading'}</p>
     <div class=${`pool ${budget ? '' : 'pool-blank'}`} role="img" aria-label=${label}>
       ${Array.from({ length: pips }, (_, i) => html`<span class="pip">
-        ${segs.map(([k, a, b]) => {
+        ${[...segs, ...(ghost?.segs ?? [])].map(([k, a, b]) => {
           const g = cover(i, a, b);
           return html`<i class=${`seg seg-${k}`} style=${`left:${g.left}%;width:${g.width}%;transition-delay:${i * 28}ms`}></i>`;
         })}
       </span>`)}
     </div>
+    ${ghost ? html`<p class="ghost-line" aria-live="polite">
+      <i class="key key-gweights" aria-hidden="true"></i><i class="key key-gcontext" aria-hidden="true"></i>
+      <span>If you cast <b>${preview.name}</b>: ${pf.source === 'measured' ? '' : '~'}${gb(pf.needMiB)} GB, ${ghost.spill > 0
+        ? html`<b class="danger-text">spills ${gb(ghost.spill)} GB</b>` : `${gb(ghost.left)} GB left`}.</span>
+    </p>` : null}
     ${budget ? html`<dl class="legend">
       <div><dt><i class="key key-desk"></i>Desktop & other apps</dt><dd>${gb(budget.desktopMiB)} GB</dd></div>
       <div><dt><i class="key key-weights"></i>Weights${model ? html` · <code>${model.name}</code>` : ''}</dt><dd>${gb(budget.weightsMiB)} GB</dd></div>

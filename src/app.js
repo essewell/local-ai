@@ -40,7 +40,8 @@ export function createApp(overrides = {}) {
     return { ollama: { ok: version != null, version, url: ollama.baseUrl }, gpu: gpu.state, queue: queue.snapshot(),
       config: { ctxChoices: config.ctxChoices, tools: TOOL_NAMES, cellMiB: config.vramCellMiB, safetyMarginMiB: config.safetyMarginMiB,
         benchMaxCells: config.benchMaxCells, benchCtxSizes: config.benchCtxSizes, maxFileBytes: config.maxFileBytes,
-        maxListEntries: config.maxListEntries, historyLimit: config.historyLimit } };
+        maxListEntries: config.maxListEntries, historyLimit: config.historyLimit,
+        charsPerTokenEstimate: config.charsPerTokenEstimate, defaultNumPredict: config.defaultNumPredict, tokenEstimateDebounceMs: config.tokenEstimateDebounceMs } };
   });
   r.get('/api/events', sseRoute(bus, () => ({ gpu: gpu.state, queue: queue.snapshot() })));
 

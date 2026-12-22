@@ -32,6 +32,7 @@ export const config = {
   minNumCtx: 512,
   maxNumCtx: 131_072,
   charsPerTokenEstimate: 4, // rough English average, only used for the "prompt is longer than the context" warning
+  tokenEstimateDebounceMs: 90, // pause after the last keystroke before the Table recounts the prompt
   ctxChoices: [2048, 4096, 8192, 16384, 32768, 65536],
   keepAlive: '10m',
   defaultNumPredict: 1024,

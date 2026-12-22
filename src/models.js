@@ -20,7 +20,7 @@ export function createModels({ ollama, db, gpu }) {
   }
 
   function benchPoints(model) {
-    return db.all(`SELECT num_ctx AS numCtx, MAX(vram_mib) AS vramMiB FROM bench_results
+    return db.all(`SELECT num_ctx AS numCtx, MAX(vram_mib) AS vramMiB, AVG(gen_tps) AS genTps FROM bench_results
       WHERE model = ? AND vram_mib IS NOT NULL AND error_code IS NULL AND (spill_mib IS NULL OR spill_mib = 0)
       GROUP BY num_ctx`, model);
   }
