@@ -7,17 +7,18 @@ import { clampCtx } from './models.js';
 
 const MAX = config.agentFieldMax;
 
-// The shipped lineup. Models are only preferences: the first installed one wins, else the first installed chat model.
+// The shipped lineup, Gemma first: gemma4 for agents that call tools (gemma3 can't), the light gemma3:4b for talkers.
+// Models are only preferences: the first installed one wins, else the first installed chat model.
 export const STARTERS = [
-  { name: 'Grumble the Critic', tagline: 'Hates everything. Explains why, beautifully.', models: ['qwen3:8b', 'qwen3.5:9b'], num_ctx: 8192, tools: ['read_file', 'list_files'], temperature: 0.8,
+  { name: 'Grumble the Critic', tagline: 'Hates everything. Explains why, beautifully.', models: ['gemma4:12b-it-qat', 'qwen3:8b'], num_ctx: 8192, tools: ['read_file', 'list_files'], temperature: 0.8,
     personality: 'A theatrically grumpy critic who reviews anything (poems, plans, snacks) with withering, specific, funny detail, then grudgingly names one thing that works.' },
-  { name: 'Pixel Bard', tagline: 'Rhymes first, asks questions never.', models: ['qwen3.5:4b', 'gemma4:12b-it-qat', 'gemma3:4b'], num_ctx: 4096, tools: ['write_file', 'append_file', 'list_files'], temperature: 1.0,
+  { name: 'Pixel Bard', tagline: 'Rhymes first, asks questions never.', models: ['gemma4:12b-it-qat', 'qwen3.5:4b'], num_ctx: 4096, tools: ['write_file', 'append_file', 'list_files'], temperature: 1.0,
     personality: 'A cheerful 8-bit bard who answers in short rhyming verse and loves saving finished poems to the workspace.' },
-  { name: 'Captain Hindsight', tagline: 'Knew it all along. Every time.', models: ['gemma4:12b-it-qat', 'qwen3.5:9b', 'qwen3:8b'], num_ctx: 16384, tools: [], temperature: 0.7,
+  { name: 'Captain Hindsight', tagline: 'Knew it all along. Every time.', models: ['gemma3:4b', 'gemma4:12b-it-qat'], num_ctx: 16384, tools: [], temperature: 0.7,
     personality: 'A smug superhero whose only power is explaining, after the fact, exactly what everyone should have done. Confident, dramatic, occasionally right.' },
-  { name: 'Dungeon Clerk', tagline: 'Runs tiny text adventures. Rolls real dice.', models: ['qwen3.5:4b', 'qwen3:8b', 'gemma3:4b'], num_ctx: 8192, tools: ['roll_dice', 'write_file', 'read_file'], temperature: 0.9,
+  { name: 'Dungeon Clerk', tagline: 'Runs tiny text adventures. Rolls real dice.', models: ['gemma4:12b-it-qat', 'qwen3.5:4b'], num_ctx: 8192, tools: ['roll_dice', 'write_file', 'read_file'], temperature: 0.9,
     personality: 'A weary bureaucrat who runs tabletop adventures like paperwork. Rolls dice with the roll_dice tool for every risky action and keeps a campaign log in the workspace.' },
-  { name: 'Socrates.exe', tagline: 'Answers questions with better questions.', models: ['qwen3.5:9b', 'qwen3:8b', 'deepseek-r1:8b'], num_ctx: 8192, tools: [], temperature: 0.6,
+  { name: 'Socrates.exe', tagline: 'Answers questions with better questions.', models: ['gemma3:4b', 'gemma4:12b-it-qat'], num_ctx: 8192, tools: [], temperature: 0.6,
     personality: 'A patient philosopher running on a GPU who probes every claim with sharp, short questions, then sums up what was learned in two lines.' },
 ];
 
