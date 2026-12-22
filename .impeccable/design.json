@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T00:00:00Z",
+  "title": "Design System: local-ai",
+  "extensions": {
+    "colorMeta": {
+      "ground": { "role": "neutral", "displayName": "Card-Black Ground", "canonical": "#17130f", "tonalRamp": ["#0d0a08", "#17130f", "#1f1a14", "#28211a", "#31291f", "#4c4032", "#766d60", "#a69d8d"] },
+      "surface-1": { "role": "neutral", "displayName": "Sleeve Surface 1", "canonical": "#1f1a14", "tonalRamp": ["#0d0a08", "#17130f", "#1f1a14", "#28211a", "#31291f", "#3a3127", "#4c4032", "#766d60"] },
+      "foil-gold": { "role": "primary", "displayName": "Foil Gold", "canonical": "#d4a83a", "tonalRamp": ["#1a140c", "#2b2416", "#4a3c22", "#8a6d27", "#b58f2f", "#d4a83a", "#e6bf5c", "#f2d891"] },
+      "sleeve-teal": { "role": "secondary", "displayName": "Sleeve Teal", "canonical": "#1d6b73", "tonalRamp": ["#0f1c1e", "#14282a", "#164a50", "#1d6b73", "#2e8790", "#55a6ae", "#7cc0c6", "#b4dde0"] },
+      "bone": { "role": "neutral", "displayName": "Bone", "canonical": "#ece6d8", "tonalRamp": ["#4c4032", "#766d60", "#8c8577", "#a69d8d", "#c4bcab", "#d8d1c0", "#ece6d8", "#f6f2ea"] },
+      "desk-grey": { "role": "neutral", "displayName": "Desk Grey", "canonical": "#8c8577", "tonalRamp": ["#2a2722", "#3f3b34", "#55514a", "#6d685e", "#8c8577", "#a39d90", "#bcb7ac", "#d6d2ca"] },
+      "danger": { "role": "danger", "displayName": "Spill Red", "canonical": "#b8322a", "tonalRamp": ["#2a1612", "#4a221c", "#6b2a22", "#8e2c25", "#b8322a", "#d4584f", "#ec8076", "#f5b1aa"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display (Grenze)", "purpose": "Page and editor titles, empty-run invitation." },
+      "headline": { "displayName": "Headline (Grenze)", "purpose": "Panel headings such as Mana pool and On deck." },
+      "title": { "displayName": "Title (Grenze)", "purpose": "Card names and cast label." },
+      "body": { "displayName": "Body (Archivo)", "purpose": "Controls and general UI text." },
+      "reading": { "displayName": "Reading (Archivo)", "purpose": "Streamed model output, 72ch column." },
+      "label": { "displayName": "Label (Archivo)", "purpose": "Buttons, chips, fact names." },
+      "data": { "displayName": "Data (JetBrains Mono)", "purpose": "Model tags, tok/s, tool calls, paths." }
+    },
+    "shadows": [
+      { "name": "rest", "value": "0 0.143rem 0.429rem -0.143rem rgb(0 0 0 / 0.5)", "purpose": "Resting cards." },
+      { "name": "lift", "value": "0 0.714rem 1.429rem -0.571rem rgb(0 0 0 / 0.65)", "purpose": "Hovered cards, toasts, dialogs." },
+      { "name": "foil-glow", "value": "0 1.286rem 2.286rem -1rem rgb(212 168 58 / 0.4)", "purpose": "Selected and draft cards only." },
+      { "name": "double-rule", "value": "inset 0 0 0 0.29rem #1f1a14, inset 0 0 0 calc(0.29rem + 1px) #3a3127", "purpose": "Inner border line on every card." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All entrances, lifts, and pip fills." },
+      { "name": "dur-1", "value": "140ms", "purpose": "Color and border hover feedback." },
+      { "name": "dur-2", "value": "260ms", "purpose": "Card lift, rise-in, chevrons." },
+      { "name": "dur-3", "value": "620ms", "purpose": "Pip segment fill and drain, meters. All durations are 0ms under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "stack", "value": "1099px (below: single column)" },
+      { "name": "wide", "value": "min-aspect-ratio 2/1 and min-width 1600px (wider side columns)" },
+      { "name": "mid", "value": "1599px (agents editor narrows)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid gold action per surface (cast, save, start).",
+      "html": "<button class=\"ds-btn ds-btn-gold\">Cast</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; height: 2.43rem; padding: 0 1.143rem; border-radius: 0.429rem; border: 1px solid #4c4032; background: transparent; color: #ece6d8; font: 600 0.929rem/1 Archivo, system-ui, sans-serif; cursor: pointer; transition: background-color 140ms, border-color 140ms, transform 140ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid #7cc0c6; outline-offset: 2px; } .ds-btn-gold { background: #d4a83a; border-color: #d4a83a; color: #1a140c; } .ds-btn-gold:hover { background: #e6bf5c; border-color: #e6bf5c; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Outline button for secondary actions.",
+      "html": "<button class=\"ds-btn\">New agent</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; height: 2.43rem; padding: 0 1.143rem; border-radius: 0.429rem; border: 1px solid #4c4032; background: transparent; color: #ece6d8; font: 600 0.929rem/1 Archivo, system-ui, sans-serif; cursor: pointer; transition: background-color 140ms, border-color 140ms; } .ds-btn:hover { background: #28211a; border-color: #a69d8d; } .ds-btn:focus-visible { outline: 2px solid #7cc0c6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Stop Button",
+      "kind": "button",
+      "refersTo": "button-stop",
+      "description": "Red outline for stopping a run or confirming a destructive step.",
+      "html": "<button class=\"ds-btn-stop\">Stop</button>",
+      "css": ".ds-btn-stop { height: 2.43rem; padding: 0 1.143rem; border-radius: 0.429rem; border: 1px solid #b8322a; background: transparent; color: #ec8076; font: 600 0.929rem/1 Archivo, system-ui, sans-serif; cursor: pointer; transition: background-color 140ms, border-color 140ms; } .ds-btn-stop:hover { background: #2a1612; border-color: #ec8076; } .ds-btn-stop:focus-visible { outline: 2px solid #7cc0c6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Prompt Input",
+      "kind": "input",
+      "refersTo": "input-prompt",
+      "description": "The cast prompt well; teal glow on focus, gold caret.",
+      "html": "<textarea class=\"ds-input\" placeholder=\"Give the card a task\"></textarea>",
+      "css": ".ds-input { width: 100%; min-height: 2.9rem; padding: 0.6rem 0.85rem; border-radius: 0.429rem; border: 1px solid #4c4032; background: #17130f; color: #ece6d8; caret-color: #d4a83a; font: 400 1rem/1.45 Archivo, system-ui, sans-serif; transition: border-color 140ms, box-shadow 260ms cubic-bezier(0.16,1,0.3,1); } .ds-input::placeholder { color: #8f8677; } .ds-input:hover { border-color: #a69d8d; } .ds-input:focus-visible { outline: none; border-color: #7cc0c6; box-shadow: 0 0 0 3px rgb(124 192 198 / 0.22); }"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Top-bar tabs; the current one carries a gold underline.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" aria-current=\"page\">Table</a><a href=\"#\">Agents</a><a href=\"#\">Arena</a></nav>",
+      "css": ".ds-tabs { display: flex; height: 4rem; background: #1f1a14; border-bottom: 1px solid #3a3127; } .ds-tabs a { display: flex; align-items: center; padding: 0 1.143rem; color: #a69d8d; text-decoration: none; font: 500 1rem Archivo, system-ui, sans-serif; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 140ms, border-color 260ms cubic-bezier(0.16,1,0.3,1); } .ds-tabs a:hover { color: #ece6d8; border-bottom-color: #4c4032; } .ds-tabs a[aria-current='page'] { color: #ece6d8; border-bottom-color: #d4a83a; } .ds-tabs a:focus-visible { outline: 2px solid #7cc0c6; outline-offset: -4px; }"
+    },
+    {
+      "name": "State Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Rounded status chip in teal (live), gold (loaded), or danger.",
+      "html": "<span class=\"ds-chip ds-chip-teal\">Running</span> <span class=\"ds-chip ds-chip-gold\">Loaded</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; padding: 0.3rem 0.7rem; border-radius: 2rem; border: 1px solid #4c4032; font: 600 0.929rem Archivo, system-ui, sans-serif; white-space: nowrap; } .ds-chip-teal { color: #7cc0c6; border-color: #1d6b73; background: #14282a; } .ds-chip-gold { color: #d4a83a; border-color: #8a6d27; background: #2b2416; }"
+    },
+    {
+      "name": "Agent Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The signature component: cost pips, card name, model tag, art, flavor, footer. Gold and raised when selected.",
+      "html": "<article class=\"ds-card is-selected\"><div class=\"ds-cost\"><span class=\"ds-pips\"><i class=\"ds-pip on\"></i><i class=\"ds-pip on\"></i><i class=\"ds-pip on\"></i><i class=\"ds-pip\"></i><i class=\"ds-pip\"></i></span><b class=\"ds-cost-num\">3.4 GB</b></div><h3 class=\"ds-name\">Quartermaster</h3><span class=\"ds-model\">example-model:8b</span><div class=\"ds-art\"></div><p class=\"ds-flavor\">Counts everything twice.</p><div class=\"ds-ft\"><span>8K context</span><span class=\"ds-gpu\">On GPU</span></div></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 0.45rem; width: 15rem; min-height: 17rem; padding: 0.95rem; border-radius: 0.857rem; background: #1f1a14; border: 1px solid #4c4032; color: #ece6d8; font-family: Archivo, system-ui, sans-serif; box-shadow: inset 0 0 0 0.29rem #1f1a14, inset 0 0 0 calc(0.29rem + 1px) #3a3127, 0 0.143rem 0.429rem -0.143rem rgb(0 0 0 / 0.5); transition: transform 260ms cubic-bezier(0.16,1,0.3,1), border-color 140ms, box-shadow 260ms cubic-bezier(0.16,1,0.3,1); } .ds-card:hover { transform: translateY(-0.35rem); border-color: #a69d8d; } .ds-card.is-selected { transform: translateY(-1rem); border-color: #d4a83a; box-shadow: inset 0 0 0 0.29rem #1f1a14, inset 0 0 0 calc(0.29rem + 1px) #8a6d27, 0 1.286rem 2.286rem -1rem rgb(212 168 58 / 0.4); } .ds-cost { display: flex; align-items: center; gap: 0.571rem; } .ds-pips { display: flex; gap: 0.14rem; flex: 1; } .ds-pip { width: 0.54rem; height: 0.54rem; border-radius: 50%; border: 1px solid #4a3c22; } .ds-pip.on { background: #d4a83a; } .ds-cost-num { font: 700 1.143rem/1 Archivo, system-ui, sans-serif; color: #d4a83a; } .ds-name { font: 700 1.36rem/1.05 Grenze, Georgia, serif; margin-top: 0.15rem; } .ds-model { font: 400 0.786rem JetBrains Mono, ui-monospace, monospace; color: #a69d8d; } .ds-art { height: 5.2rem; border-radius: 0.429rem; border: 1px solid #3a3127; background: #28211a; } .ds-flavor { flex: 1; font-size: 0.929rem; line-height: 1.4; color: #a69d8d; } .ds-ft { display: flex; justify-content: space-between; border-top: 1px solid #3a3127; padding-top: 0.5rem; font-size: 0.786rem; color: #a69d8d; } .ds-gpu { color: #7cc0c6; font-weight: 600; }"
+    },
+    {
+      "name": "Mana Pool",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Live VRAM as one pip per GB: desktop grey, weights gold, context teal, free empty.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-h2\">Mana pool</h2><div class=\"ds-pool\"><span class=\"ds-p\"><i class=\"s d\" style=\"left:0;width:100%\"></i></span><span class=\"ds-p\"><i class=\"s d\" style=\"left:0;width:40%\"></i><i class=\"s w\" style=\"left:40%;width:60%\"></i></span><span class=\"ds-p\"><i class=\"s w\" style=\"left:0;width:100%\"></i></span><span class=\"ds-p\"><i class=\"s c\" style=\"left:0;width:50%\"></i></span><span class=\"ds-p\"></span><span class=\"ds-p\"></span></div></section>",
+      "css": ".ds-panel { background: #1f1a14; border: 1px solid #3a3127; border-radius: 0.714rem; padding: 1.143rem 1.429rem; color: #ece6d8; width: 22rem; } .ds-h2 { font: 700 1.5rem/1.1 Grenze, Georgia, serif; } .ds-pool { display: flex; gap: 0.3rem; margin: 1.143rem 0; } .ds-p { position: relative; flex: 1 1 0; aspect-ratio: 1; max-width: 1.7rem; border-radius: 50%; border: 1px solid #8a6d27; overflow: hidden; background: #17130f; } .ds-p .s { position: absolute; top: 0; bottom: 0; } .ds-p .d { background: #8c8577; } .ds-p .w { background: #d4a83a; } .ds-p .c { background: #2e8790; }"
+    },
+    {
+      "name": "Error Card",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Shared anatomy for overcast warnings, errors, and alerts.",
+      "html": "<div class=\"ds-err\"><span class=\"ds-err-ico\">!</span><div><h3>Out of memory</h3><p>The card would spill past 12 GB. Pick a smaller context or free the GPU first.</p></div></div>",
+      "css": ".ds-err { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0.857rem; align-items: start; padding: 0.857rem 1.143rem; border-radius: 0.429rem; border: 1px solid #5a2620; background: #2a1612; font-family: Archivo, system-ui, sans-serif; width: 26rem; } .ds-err-ico { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: rgb(184 50 42 / 0.22); color: #ec8076; box-shadow: inset 0 0 0 1px rgb(236 128 118 / 0.35); font-weight: 700; } .ds-err h3 { font: 600 1rem/1.3 Archivo, system-ui, sans-serif; color: #ec8076; } .ds-err p { font-size: 0.929rem; margin-top: 0.3rem; color: #ece6d8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Foil Deck",
+    "overview": "local-ai is a card table. Agents are playable cards, and the 12 GB of VRAM is a mana pool that every card draws from. The ground is warm card-black felt, panels are raised sleeves of slightly lighter brown-black, and the only saturated things are foil gold (mana, selection, the one primary action) and sleeve teal (live state, context, focus). It is built to stay open on a second monitor in a dim room, so it is dark, low-glare, and quiet while idle.\n\nDensity is high but legible. One screen shows the live run, the pool, the queue, and the whole hand of cards at once, and type scales with the viewport so ultrawide and 4K screens never get tiny fixed-pixel text. Data is honest: every number comes from a measurement or is marked as an estimate.\n\nThe system rejects the grey chat column with a GPU stat panel bolted on. Hardware is the protagonist, so VRAM appears as pips on the pool and on every card's cost row instead of as a bare percentage.",
+    "keyCharacteristics": [
+      "Warm brown-black surfaces, never neutral or blue-grey.",
+      "Gold means mana and the one primary action; teal means live and focus; red means spill or error.",
+      "Display serif for card names and headings, grotesque for controls, monospace for model tags and numbers in data.",
+      "Depth from tonal layering plus soft warm-black shadows; cards carry a double inner rule.",
+      "Everything is rem-based; motion is short, eased out, and fully off under reduced motion.",
+      "No continuous animation while idle beyond small live-state pulses, no WebGL, no sound by default."
+    ],
+    "rules": [
+      { "name": "The Mana Rule", "body": "Gold fills a pip when weights load; teal fills it when context grows; desk grey marks what other apps hold. The same three colors mean the same three things everywhere VRAM appears.", "section": "colors" },
+      { "name": "The One Gold Action Rule", "body": "One solid gold button per surface (cast, save, start). Everything else is outline, quiet, or default.", "section": "colors" },
+      { "name": "The Reserved Red Rule", "body": "Red appears only for spill, OOM, unaffordable cost, and errors. If it is not a failure or an overdraw, it is not red.", "section": "colors" },
+      { "name": "The Machine Voice Rule", "body": "Anything the machine measured or named (model tag, path, tool call, tok/s) is monospace; anything a person reads is not.", "section": "typography" },
+      { "name": "The Rem Only Rule", "body": "Sizes are rem on a root that scales with the screen. Do not introduce fixed-pixel type.", "section": "typography" },
+      { "name": "The Lifted Hand Rule", "body": "Cards rise on hover and focus (0.35rem), and the selected card rises further (1rem) with gold edge and glow. Elevation is a state, not decoration.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do show VRAM cost as pips on anything that can be loaded, and say a card is unaffordable before it is cast.",
+      "Do keep text in Bone or Mute on the warm surfaces, with Dim only for the quietest annotations (thinking text).",
+      "Do give every interactive element a visible 2px teal-light focus ring (outline offset 2px) and keep the whole app keyboard-operable.",
+      "Do mark estimates as estimates and measurements as measurements; never show an estimated figure in the measured style.",
+      "Do write error states in plain words with what happened and what to do next.",
+      "Do size in rem and use the spacing and radius tokens; ease with cubic-bezier(0.16, 1, 0.3, 1) at 140 / 260 / 620ms.",
+      "Do treat model output as untrusted text and render it as plain text."
+    ],
+    "donts": [
+      "Don't use gold for anything but mana, selection, counts, links, and the single primary action.",
+      "Don't use red for decoration, or desk grey for anything but VRAM held by other apps.",
+      "Don't build a grey chat column with a stats panel attached; the hardware belongs inside the main interaction.",
+      "Don't add continuous animation, WebGL, or autoplaying sound; the only idle motion is the small live-state pulses.",
+      "Don't use hard offset shadows, gradients behind text, or pure black and pure white; surfaces are warm and shadows soft.",
+      "Don't hardcode pixel font sizes or panel widths that fail on 3440px ultrawide or 4K screens.",
+      "Don't let motion survive prefers-reduced-motion; all durations drop to zero."
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+﻿{
+  "name": "local-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local agent lab for one 12 GB GPU. Fun and experiments only.",
+  "type": "module",
+  "engines": { "node": ">=24.4" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev:fake": "node --disable-warning=ExperimentalWarning scripts/dev-fake.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.js"
+  }
+}

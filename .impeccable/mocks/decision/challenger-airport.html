@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>local-ai · Terminal Yellow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffcc00;--k:#111111;--k2:#1c1c1c;--k3:#2a2a2a;--w:#ffffff;--paper:#f3f2ee;--mute:#8a8a86;--line:#d9d8d2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:var(--k);color:var(--w);font-family:Mukta,"Frutiger","Segoe UI",sans-serif}
+.pic{display:inline-grid;place-items:center;background:var(--k);flex:none}
+.pic svg{fill:none;stroke:var(--w);stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}
+header{height:64px;display:flex;align-items:center;padding:0 0 0 28px;border-bottom:1px solid var(--k3)}
+.mark{font-weight:800;font-size:22px;letter-spacing:-.01em;margin-right:44px}
+nav{display:flex;height:100%}
+nav a{display:flex;align-items:center;padding:0 20px;font-size:17px;font-weight:500;color:#bdbdb8;text-decoration:none;border-bottom:3px solid transparent}
+nav a.on{color:var(--w);border-bottom-color:var(--w)}
+.free{margin-left:auto;height:100%;display:flex;align-items:center;gap:12px;padding:0 28px;background:var(--w);color:var(--k);font:600 17px Mukta,sans-serif;border:0}
+.free .pic{width:34px;height:34px}
+.band{height:96px;background:var(--y);color:var(--k);display:flex;align-items:stretch}
+.band .pic{width:96px;height:96px}
+.band .seg{display:flex;flex-direction:column;justify-content:center;padding:0 28px}
+.band .k{font-size:15px;font-weight:600}
+.band .v{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.band .v small{font-size:19px;font-weight:500}
+.band .rule{width:3px;background:var(--k);margin:18px 0}
+.band .next{margin-left:auto;text-align:right}
+main{display:grid;grid-template-columns:330px 1fr 440px;height:740px}
+.roster{border-right:1px solid var(--k3);padding:22px 0}
+.roster h2,.vram h2{font-size:15px;font-weight:600;color:var(--mute);padding:0 24px 12px}
+.ag{display:flex;align-items:center;gap:16px;padding:12px 24px;border-top:1px solid var(--k3)}
+.ag:last-of-type{border-bottom:1px solid var(--k3)}
+.ag .pic{width:52px;height:52px;background:var(--k2);border:1px solid var(--k3)}
+.ag b{display:block;font-size:19px;font-weight:600;line-height:1.15}
+.ag span{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ag.on{background:var(--w);color:var(--k)}
+.ag.on .pic{background:var(--k);border-color:var(--k)}
+.ag.on span{color:#55554f}
+.ag .st{margin-left:auto;font-size:14px;font-weight:600}
+.run{background:var(--paper);color:var(--k);display:flex;flex-direction:column}
+.runhd{display:flex;align-items:flex-end;gap:20px;padding:26px 34px 18px;border-bottom:2px solid var(--k)}
+.runhd h1{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.015em;max-width:420px}
+.stat{margin-left:auto;text-align:right}
+.stat+.stat{margin-left:0}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:#55554f}
+.stop{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 0;background:var(--k);color:var(--w);font:600 17px Mukta,sans-serif;border:0}
+.stop .pic{width:52px;height:52px}
+.tool{display:flex;align-items:center;gap:16px;margin:20px 34px 0;padding-right:16px;background:var(--w);border:1px solid var(--line);font-size:16px}
+.tool .pic{width:44px;height:44px}
+.tool code{font:500 15px ui-monospace,Consolas,monospace}
+.tool .ok{margin-left:auto;font-weight:600}
+.stream{padding:20px 34px;font-size:19px;line-height:1.55;max-width:760px}
+.stream p+p{margin-top:14px}
+.stream .cur{display:inline-block;width:11px;height:20px;background:var(--k);vertical-align:-3px}
+.ctx{margin-top:auto;padding:0 34px 26px}
+.ctx .bar{height:10px;background:var(--line)}
+.ctx .bar i{display:block;height:100%;width:42.2%;background:var(--k)}
+.ctx p{display:flex;justify-content:space-between;font-size:14px;color:#55554f;margin-top:8px}
+.vram{padding:22px 0 0}
+.gate{padding:0 28px;font-size:300px;font-weight:800;line-height:.78;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:18px}
+.gate small{font-size:64px;letter-spacing:-.02em;margin-left:6px}
+.gsub{padding:18px 28px 0;font-size:22px;font-weight:500}
+.gsub em{font-style:normal;color:var(--mute)}
+.stack{display:flex;height:22px;margin:28px 28px 0;gap:3px}
+.stack i{display:block;height:100%}
+.rows{margin-top:16px}
+.row{display:flex;align-items:center;gap:14px;padding:11px 28px;border-top:1px solid var(--k3);font-size:18px}
+.row .sw{width:16px;height:16px}
+.row b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">local-ai</div>
+  <nav><a href="#">Agents</a><a href="#" class="on">Run</a><a href="#">Arena</a><a href="#">Experiments</a><a href="#">Bench</a><a href="#">Sandbox</a></nav>
+  <button class="free"><span class="pic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></svg></span>Free the GPU</button>
+</header>
+
+<div class="band" role="status">
+  <span class="pic"><svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg></span>
+  <div class="seg"><span class="k">On ice</span><span class="v">qwen3:30b-a3b at 32K <small>won't fit — needs 19.6 GB, 7.6 GB would spill to CPU</small></span></div>
+  <div class="rule"></div>
+  <div class="seg next"><span class="k">Next on the card</span><span class="v">Arena · Pixel Bard vs Captain Hindsight</span></div>
+  <span class="pic"><svg width="52" height="52" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></span>
+</div>
+
+<main>
+  <section class="roster">
+    <h2>Agents on duty</h2>
+    <div class="ag"><span class="pic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 21v-5l7-4 7 4v5M9 3h6"/></svg></span><div><b>Captain Hindsight</b><span>gemma4:12b-it-qat</span></div></div>
+    <div class="ag on"><span class="pic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 21v-5l7-4 7 4v5M8 13l8 0"/></svg></span><div><b>Grumble the Critic</b><span>qwen3:8b</span></div><span class="st">Running</span></div>
+    <div class="ag"><span class="pic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></span><div><b>Pixel Bard</b><span>gemma3:4b</span></div></div>
+    <div class="ag"><span class="pic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 4a7 7 0 0 0-3 13.3V20h6v-2.7A7 7 0 0 0 12 4zM10 23h4"/></svg></span><div><b>Socrates.exe</b><span>qwen3.5:9b</span></div></div>
+    <div class="ag"><span class="pic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg></span><div><b>Dungeon Clerk</b><span>qwen3.5:4b</span></div></div>
+  </section>
+
+  <section class="run">
+    <div class="runhd">
+      <h1>Grumble the Critic reviews a haiku about a Zamboni</h1>
+      <div class="stat"><b>41.2</b><span>tok/s</span></div>
+      <div class="stat"><b>6,912</b><span>of 16,384 context</span></div>
+      <button class="stop"><span class="pic"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></span>Stop</button>
+    </div>
+    <div class="tool"><span class="pic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6zM14 2v5h5M9 12h7M9 16h7"/></svg></span><code>read_file workspace/haiku.txt</code><span class="ok">ok</span></div>
+    <div class="stream">
+      <p>Seventeen syllables, and the poet spent four of them on the word "Zamboni." Bold. Wasteful, but bold. The machine deserves it; it is the only thing at the rink that works a full shift without complaint.</p>
+      <p>Line two, "slow ghost polishing the ice," is the best idea here. It is also borrowed from every rink poem ever written by a tired parent at 6 a.m. practice. I will allow it once.</p>
+      <p>The closing line rhymes, which haiku do not ask for and do not want. Cut "nice." Replace it with the sound the blade makes. Three out of five pucks<span class="cur"></span></p>
+    </div>
+    <div class="ctx"><div class="bar"><i></i></div><p><span>Context fill 42%</span><span>num_ctx 16,384 · qwen3:8b</span></p></div>
+  </section>
+
+  <section class="vram">
+    <h2>RTX 4070 Super · VRAM</h2>
+    <div class="gate">3.6<small>GB</small></div>
+    <p class="gsub">free <em>of 12.0 GB on the card</em></p>
+    <div class="stack" aria-hidden="true">
+      <i style="width:12.5%;background:#6b6b66"></i><i style="width:46.7%;background:#ffffff"></i><i style="width:10.8%;background:#b8b8b2"></i><i style="width:30%;border:2px solid #ffffff"></i>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="sw" style="background:#6b6b66"></span>Desktop<b>1.5 GB</b></div>
+      <div class="row"><span class="sw" style="background:#fff"></span>Weights · qwen3:8b<b>5.6 GB</b></div>
+      <div class="row"><span class="sw" style="background:#b8b8b2"></span>Context · 16K<b>1.3 GB</b></div>
+      <div class="row"><span class="sw" style="border:2px solid #fff"></span>Free<b>3.6 GB</b></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

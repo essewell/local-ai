@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>local-ai · Run · Foil Deck sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#17130f;--s1:#1f1a14;--s2:#28211a;--line:#3a3127;--line2:#4c4032;--gold:#d4a83a;--gold-d:#8a6d27;--teal:#1d6b73;--teal-m:#2e8790;--teal-l:#7cc0c6;--bone:#ece6d8;--desk:#8c8577;--mute:#a69d8d;--dim:#766d60;--danger:#b8322a;--danger-l:#ec8076;
+--disp:"Grenze",Georgia,serif;--body:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:var(--ground);color:var(--bone);font:400 14px/1.45 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+@keyframes pulse{50%{opacity:.35}}@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.bar{height:56px;display:flex;align-items:center;gap:36px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--s1)}
+.logo{font:700 25px/1 var(--disp);display:flex;align-items:center;gap:12px}
+.logo i{width:15px;height:21px;border:1.5px solid var(--gold);border-radius:3px;background:var(--s1);box-shadow:4px -4px 0 -1.5px var(--s1),4px -4px 0 0 var(--gold-d)}
+nav{display:flex;height:100%}
+nav a{display:flex;align-items:center;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--bone);border-color:var(--gold)}
+.live{margin-left:auto;display:flex;align-items:center;gap:9px;font:400 13px var(--mono);color:var(--mute)}
+.live b{color:var(--bone);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal-l);animation:pulse 1.6s ease-in-out infinite}
+.btn{font:600 13px/1 var(--body);height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--line2);background:transparent;color:var(--bone);display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a140c}
+.btn.stop{border-color:var(--danger);color:var(--danger-l)}
+.btn.stop::before{content:"";width:9px;height:9px;background:currentColor;border-radius:1px}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--teal-l);outline-offset:2px}
+main{display:grid;grid-template-columns:1fr 340px;grid-template-rows:1fr 300px;gap:20px;padding:20px;height:844px}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:10px}
+h2{font:700 21px/1.1 var(--disp)}
+.sub{color:var(--mute);font-size:12.5px;margin-top:3px}
+/* run */
+.run{display:grid;grid-template-rows:72px 1fr;overflow:hidden}
+.rh{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:8px;border:1px solid var(--gold-d);display:grid;place-items:center;font:700 24px var(--disp);color:var(--gold);background:repeating-linear-gradient(135deg,#33281c 0 6px,#251e16 6px 12px)}
+.rh h1{font:700 26px/1 var(--disp)}
+.meta{color:var(--mute);font-size:13px;margin-top:5px}
+.meta code{font:400 12px var(--mono);color:var(--bone)}
+.state{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--teal-l);font-weight:600;font-size:13px;margin-right:6px}
+.rb{display:grid;grid-template-columns:1fr 252px;min-height:0}
+.tx{padding:22px 28px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.tx p{max-width:68ch;font-size:15px;line-height:1.62}
+.tx .task{font-size:13px;color:var(--mute)}.task b{color:var(--bone);font-weight:600}
+.tool{display:flex;align-items:center;gap:12px;font:400 12.5px var(--mono);padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--teal-m);border-radius:6px;background:var(--s2);max-width:68ch}
+.tool span:nth-child(2){color:var(--mute)}.tool .ok{margin-left:auto;color:var(--teal-l)}
+.haiku{font:500 20px/1.45 var(--disp);padding:2px 0 2px 16px;border-left:1px solid var(--gold-d)}
+.cur{display:inline-block;width:8px;height:17px;background:var(--gold);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+.facts{border-left:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:20px}
+.k{font-size:12px;color:var(--mute);font-weight:500}
+.v{font:600 21px/1.2 var(--body);margin-top:3px}.v small{font-size:13px;color:var(--mute);font-weight:500}
+.meter{height:6px;border-radius:3px;background:var(--s2);margin-top:9px;overflow:hidden}.meter i{display:block;height:100%;width:42.2%;background:var(--teal-m)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{font:400 11.5px var(--mono);padding:3px 8px;border:1px solid var(--line2);border-radius:4px}.chip.off{color:var(--dim);border-style:dashed}
+/* side */
+.side{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:16px}
+.side .panel{padding:18px 20px}
+.pool{display:flex;gap:4px;margin:16px 0 16px}
+.pip{width:21px;height:21px;border-radius:50%;border:1px solid var(--gold-d);background:var(--f,transparent)}
+.leg{display:grid;grid-template-columns:10px 1fr auto;gap:9px 10px;align-items:center;font-size:13px}
+.leg i{width:10px;height:10px;border-radius:50%}.leg b{font-weight:600}.leg .free{color:var(--teal-l)}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:12.5px;color:var(--mute)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0}
+.vs div{border:1px solid var(--line2);border-radius:8px;padding:9px 10px}.vs strong{font:700 16px/1.1 var(--disp);display:block}.vs em{font:normal 400 11px var(--mono);color:var(--mute)}
+.vs>span{font:700 15px var(--disp);color:var(--gold)}
+.note{font-size:12.5px;color:var(--mute);line-height:1.5}
+.row{display:flex;gap:8px;margin-top:14px}
+.alert{border-left:3px solid var(--danger)!important;background:#231512!important}
+.alert h3{font:600 14px/1.35 var(--body);color:var(--danger-l)}.alert h3 code{font:500 13px var(--mono)}
+.alert p{font-size:13px;color:var(--bone);margin-top:5px}
+.recent{flex:1}
+.recent ul{list-style:none;margin-top:10px}
+.recent li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.recent li:first-child{border-top:0}.recent li div{flex:1;min-width:0}.recent li small{display:block;color:var(--mute);font-size:12px}
+.recent a{color:var(--gold);font-weight:600;font-size:12.5px;text-decoration:none}
+/* hand */
+.hand{display:flex;flex-direction:column;gap:14px}
+.hh{display:flex;align-items:baseline;gap:12px}.hh .btn{margin-left:auto;align-self:center}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1}
+.card{border-radius:12px;background:var(--s1);border:1px solid var(--line2);padding:13px;display:flex;flex-direction:column;gap:7px;box-shadow:inset 0 0 0 4px var(--s1),inset 0 0 0 5px var(--line)}
+.card.on{transform:translateY(-14px);border-color:var(--gold);box-shadow:inset 0 0 0 4px var(--s1),inset 0 0 0 5px var(--gold-d),0 18px 32px -14px rgba(212,168,58,.4)}
+.cost{display:flex;align-items:center;gap:3px}
+.cost i{width:9px;height:9px;border-radius:50%;border:1px solid #4a3c22}.cost i.f{background:var(--gold);border-color:var(--gold)}
+.cost b{margin-left:auto;font:600 12px var(--body);color:var(--gold)}
+.nm{font:700 19px/1.05 var(--disp);margin-top:2px}
+.md{font:400 11.5px var(--mono);color:var(--mute)}
+.art{height:70px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font:700 32px var(--disp);color:var(--bone);text-shadow:0 1px 0 #000}
+.rule{font-size:12.5px;line-height:1.4;color:var(--mute);flex:1}
+.ft{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:7px}
+.ft .gpu{color:var(--teal-l);font-weight:600}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="logo"><i></i>local-ai</div>
+  <nav aria-label="Sections"><a href="#">Agents</a><a href="#" aria-current="page">Run</a><a href="#">Arena</a><a href="#">Experiments</a><a href="#">Bench</a><a href="#">Sandbox</a></nav>
+  <div class="live"><span class="dot"></span><b>qwen3:8b</b> · 41.2 tok/s</div>
+  <button class="btn gold">Free the GPU</button>
+</header>
+<main>
+  <section class="panel run" aria-label="Live run">
+    <div class="rh">
+      <div class="av" aria-hidden="true">G</div>
+      <div><h1>Grumble the Critic</h1><div class="meta"><code>qwen3:8b</code> · 16K ctx · run #47 · started 21:14</div></div>
+      <div class="state"><span class="dot"></span>Streaming</div>
+      <button class="btn stop">Stop</button>
+    </div>
+    <div class="rb">
+      <div class="tx" aria-live="polite">
+        <p class="task">Task from you: <b>Review the haiku in workspace/haiku.txt. Be honest. Score it out of 10.</b></p>
+        <div class="tool"><span>read_file</span><span>workspace/haiku.txt</span><span class="ok">ok · 64 B</span></div>
+        <div class="haiku">Ice wears a new skin<br>the Zamboni hums its hymn<br>we fall anyway</div>
+        <p>Line one is doing honest work. “Ice wears a new skin” is tidy, maybe too tidy, but the image lands and the count is right.</p>
+        <p>Line two is where it slides. “Hums its hymn” is alliteration wearing a choir robe. A Zamboni does not hum. It grinds, it wheezes, it leaves a wet sheen and a faint smell of propane.</p>
+        <p>Line three saves the poem. “We fall anyway” is the only line that knows what a rink is for. Verdict: 6 out of 10. Cut the hymn, keep the fall. Try: “the Zamboni grinds it smooth”<span class="cur" aria-hidden="true"></span></p>
+      </div>
+      <aside class="facts" aria-label="Run stats">
+        <div><div class="k">Context</div><div class="v">6,912 <small>/ 16,384</small></div><div class="meter"><i></i></div></div>
+        <div><div class="k">Speed</div><div class="v">41.2 <small>tok/s</small></div></div>
+        <div><div class="k">Output</div><div class="v">214 <small>tokens · 5.2 s</small></div></div>
+        <div><div class="k">Caps</div><div class="v" style="font-size:15px">Turn 1 of 6 <small>· 2,048 tok max</small></div></div>
+        <div><div class="k">Tools</div><div class="chips"><span class="chip">read_file</span><span class="chip">write_file</span><span class="chip off">shell · off</span><span class="chip off">network · off</span></div></div>
+      </aside>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel" aria-label="VRAM mana pool">
+      <h2>Mana pool</h2><div class="sub">RTX 4070 Super · 12 GB · 1 pip = 1 GB</div>
+      <div class="pool" role="img" aria-label="12 GB: desktop 1.5, weights 5.6, context 1.3, free 3.6">
+        <span class="pip" style="--f:var(--desk)"></span><span class="pip" style="--f:linear-gradient(90deg,var(--desk) 50%,var(--gold) 50%)"></span><span class="pip" style="--f:var(--gold)"></span><span class="pip" style="--f:var(--gold)"></span><span class="pip" style="--f:var(--gold)"></span><span class="pip" style="--f:var(--gold)"></span><span class="pip" style="--f:var(--gold)"></span><span class="pip" style="--f:linear-gradient(90deg,var(--gold) 10%,var(--teal-m) 10%)"></span><span class="pip" style="--f:linear-gradient(90deg,var(--teal-m) 40%,transparent 40%)"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span>
+      </div>
+      <div class="leg">
+        <i style="background:var(--desk)"></i><span>Desktop &amp; other apps</span><b>1.5 GB</b>
+        <i style="background:var(--gold)"></i><span>Weights · qwen3:8b</span><b>5.6 GB</b>
+        <i style="background:var(--teal-m)"></i><span>Context · 16K</span><b>1.3 GB</b>
+        <i style="border:1px solid var(--gold-d)"></i><span class="free">Free</span><b class="free">3.6 GB</b>
+      </div>
+      <div class="tot"><span>GPU queue: 1 running · 1 waiting</span><span>12.0 GB</span></div>
+    </section>
+
+    <section class="panel" aria-label="Next up">
+      <h2>Next up: Arena</h2>
+      <div class="vs"><div><strong>Pixel Bard</strong><em>gemma3:4b · 4</em></div><span>vs</span><div><strong>Captain Hindsight</strong><em>gemma4:12b · 8</em></div></div>
+      <p class="note">Runs one after the other. Hindsight costs 8, so Grumble leaves the card first.</p>
+      <div class="row"><button class="btn sm">Edit match</button><button class="btn sm">Skip</button></div>
+    </section>
+
+    <section class="panel alert" role="alert">
+      <h3>Won't fit: <code>qwen3:30b-a3b</code> at 32K</h3>
+      <p>Needs 19.6 GB. 7.6 GB would spill to CPU and run slowly. Nothing was loaded.</p>
+      <div class="row"><button class="btn sm">Fit at other sizes</button><button class="btn sm">Dismiss</button></div>
+    </section>
+
+    <section class="panel recent" aria-label="Recent runs">
+      <h2>Replays</h2>
+      <ul>
+        <li><div>Pixel Bard<small>limerick about VRAM · 38.9 tok/s</small></div><a href="#">Replay</a></li>
+        <li><div>Socrates.exe vs Dungeon Clerk<small>debate · 8 of 8 turns · 2:15</small></div><a href="#">Replay</a></li>
+      </ul>
+    </section>
+  </aside>
+
+  <section class="hand" aria-label="Your hand">
+    <div class="hh"><h2>Your hand</h2><span class="sub">5 agents · cost in GB of VRAM</span><button class="btn sm">New agent</button></div>
+    <div class="cards">
+      <article class="card"><div class="cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><b>8</b></div><div class="nm">Captain Hindsight</div><div class="md">gemma4:12b-it-qat</div><div class="art" style="background:radial-gradient(circle at 50% 118%,#d4a83a 0 33%,#8a6d27 34% 39%,transparent 40%),linear-gradient(#1d6b73,#113d42)">CH</div><p class="rule">Explains, with total confidence, what you should have done.</p><div class="ft"><span>32K ctx</span><span>1 tool</span></div></article>
+      <article class="card on" aria-current="true"><div class="cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><b>6</b></div><div class="nm">Grumble the Critic</div><div class="md">qwen3:8b</div><div class="art" style="background:repeating-linear-gradient(135deg,#3d2f1f 0 7px,#261e16 7px 14px);color:var(--gold)">G</div><p class="rule">Finds the flaw. Then finds a second, smaller flaw.</p><div class="ft"><span>16K ctx</span><span class="gpu">On the GPU</span></div></article>
+      <article class="card"><div class="cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>4</b></div><div class="nm">Pixel Bard</div><div class="md">gemma3:4b</div><div class="art" style="background:conic-gradient(#1d6b73 25%,#1b1712 0 50%,#1d6b73 0 75%,#1b1712 0) 0 0/14px 14px">PB</div><p class="rule">Speaks only in rhyme. Mostly couplets. Sometimes regrets.</p><div class="ft"><span>8K ctx</span><span>0 tools</span></div></article>
+      <article class="card"><div class="cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><b>7</b></div><div class="nm">Socrates.exe</div><div class="md">qwen3.5:9b</div><div class="art" style="background:repeating-radial-gradient(circle,#2a231b 0 6px,#4c4032 6px 7px)">S?</div><p class="rule">Answers every question with a better question.</p><div class="ft"><span>16K ctx</span><span>1 tool</span></div></article>
+      <article class="card"><div class="cost"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>4</b></div><div class="nm">Dungeon Clerk</div><div class="md">qwen3.5:4b</div><div class="art" style="background:linear-gradient(#17130f 2px,transparent 2px) 0 0/100% 14px,linear-gradient(90deg,#17130f 2px,#4a2b20 2px) 0 0/28px 14px">DC</div><p class="rule">Runs text dungeons. Keeps a meticulous loot ledger.</p><div class="ft"><span>8K ctx</span><span>2 tools</span></div></article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>local-ai · Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1622;--deep:#07101a;--rinkbg:#0d1a28;--raise:#132436;--line:#1c2f44;--edge:#35506b;
+--ice:#e9f1f5;--ice2:#a3b5c3;--ice3:#7a8fa0;--amber:#ffb21a;--blue:#1f5fd1;--red:#e3262f;--paint:#6e2c35;--desk:#587087;
+--s:13px;--m:15px;--l:22px;--pad:24px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden;background:var(--navy);color:var(--ice);font:400 var(--m)/1.5 "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums}
+ul,ol{list-style:none}
+.cap{font:700 var(--s)/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--ice2)}
+.h{font:700 var(--m)/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.h1{font:800 var(--l)/1.1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.led{font:900 var(--l)/1 "Doto",monospace;color:var(--amber);letter-spacing:.02em}
+.dim{color:var(--ice2);font-size:var(--s)}
+small{display:block;font-size:var(--s);color:var(--ice2)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;font:700 var(--s)/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--ice);background:transparent;border:1px solid var(--edge);border-radius:3px;cursor:pointer}
+.btn.sm{height:30px;padding:0 10px}
+.btn.pri{background:var(--blue);border-color:var(--blue)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+/* score bug */
+.bug{height:56px;display:flex;align-items:stretch;background:var(--deep);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;padding:0 var(--pad);background:var(--ice);color:var(--navy);font:800 var(--l)/1 "Saira Condensed",sans-serif;letter-spacing:.02em}
+.seg{display:flex;align-items:center;gap:10px;padding:0 22px;border-right:1px solid var(--line)}
+.seg .v{font-weight:600}
+.free{margin:10px var(--pad) 10px auto;border-color:var(--ice2)}
+/* tabs */
+.tabs{height:44px;display:flex;align-items:stretch;padding-left:8px;border-bottom:1px solid var(--line)}
+.tabs a{display:flex;align-items:center;padding:0 18px;font:700 var(--m)/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ice2);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--ice);background:var(--raise);border-color:var(--blue)}
+.deckmini{margin-left:auto;display:flex;align-items:center;gap:10px;padding:0 var(--pad);border-left:1px solid var(--line)}
+.deckmini .cap{color:var(--ice);background:var(--blue);padding:5px 7px;border-radius:2px}
+/* rink: the VRAM budget */
+.budget{height:150px;padding:16px var(--pad) 0;border-bottom:1px solid var(--line)}
+.bhead{display:flex;align-items:baseline;gap:16px;margin-bottom:26px}
+.legend{margin-left:auto;display:flex;gap:22px;font-size:var(--s);color:var(--ice2)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:1px}
+.legend b{color:var(--ice);font-weight:600;margin-left:4px}
+.rink{position:relative;height:58px;padding:9px 40px;background:var(--rinkbg);border:2px solid #2b4762;border-radius:29px}
+.rink::before,.rink::after{content:"";position:absolute;top:50%;width:14px;height:26px;margin-top:-13px;background:rgba(31,95,209,.28);border:2px solid rgba(31,95,209,.85)}
+.rink::before{left:16px;border-radius:0 13px 13px 0}
+.rink::after{right:16px;border-radius:13px 0 0 13px}
+.ice{position:relative;height:100%;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(100%/48 - 3px),var(--rinkbg) 0 calc(100%/48)),
+ linear-gradient(90deg,var(--desk) 0 12.5%,var(--ice) 0 58.333%,var(--amber) 0 70.833%,rgba(233,241,245,.08) 0)}
+.mk{position:absolute;top:-9px;bottom:-9px;width:3px;margin-left:-1.5px}
+.mk.ctr{left:50%;background:var(--paint)}
+.mk.bl{background:var(--blue)}
+.mk.proj{width:0;margin-left:-1px;border-left:2px dashed var(--amber)}
+.mk em{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;font:700 var(--s)/1 "Saira Condensed",sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--ice2)}
+.mk.proj em{bottom:auto;top:calc(100% + 5px);color:var(--amber)}
+/* body grid */
+main{height:650px;display:grid;grid-template-columns:312px 1fr 372px}
+.col{overflow:hidden}
+.colhead{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 var(--pad)}
+.bench{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.ag{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:12px var(--pad);border-top:1px solid var(--line)}
+.ag b{display:block;font-weight:600;line-height:1.3}
+.ag .r{text-align:right}
+.ag.on{background:var(--raise);box-shadow:inset 4px 0 var(--blue)}
+.tag{display:inline-block;padding:4px 7px;background:var(--blue);border-radius:2px;font:700 var(--s)/1 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.av{display:grid;place-items:center;width:40px;height:40px;font:800 var(--m)/1 "Saira Condensed",sans-serif;letter-spacing:.04em;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.av::after{content:none}
+.a1{background:linear-gradient(transparent 72%,rgba(11,22,34,.3) 0 82%,transparent 0),var(--ice);color:var(--navy)}
+.a2{background:linear-gradient(transparent 72%,rgba(233,241,245,.35) 0 82%,transparent 0),var(--blue)}
+.a3{background:linear-gradient(transparent 72%,rgba(233,241,245,.3) 0 82%,transparent 0),var(--desk)}
+.a4{background:var(--navy);box-shadow:inset 0 0 0 2px var(--ice2);color:var(--ice)}
+.a5{background:linear-gradient(transparent 72%,rgba(233,241,245,.2) 0 82%,transparent 0),#2a3f57;color:var(--ice2)}
+.bench .foot{margin-top:auto;padding:16px var(--pad);border-top:1px solid var(--line)}
+/* run */
+.runhead{display:flex;align-items:center;gap:16px;height:76px;padding:0 28px;border-bottom:1px solid var(--line)}
+.runhead .t{flex:1}
+.live{display:flex;align-items:center;gap:8px}
+.live i{width:8px;height:8px;background:var(--amber);animation:blink 1.2s steps(2) infinite}
+.stats{display:grid;grid-template-columns:1fr 1.7fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.stats>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:14px 28px;border-right:1px solid var(--line)}
+.stats>div:last-child{border-right:0}
+.stats .cap{width:100%}
+.bar{display:block;width:100%;height:4px;background:var(--line);margin-top:6px}
+.bar i{display:block;height:100%;background:var(--amber)}
+.feed{padding:22px 28px;max-width:780px}
+.feed>*+*{margin-top:14px}
+.you{color:var(--ice2)}
+.you .cap{margin-right:10px;color:var(--ice)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;font-size:var(--s);background:var(--rinkbg);border:1px solid var(--edge);border-radius:3px}
+.chip svg{color:var(--ice)}
+blockquote{padding:4px 0 4px 16px;border-left:3px solid var(--desk);color:var(--ice2)}
+.caret{display:inline-block;width:9px;height:17px;margin-left:3px;vertical-align:-3px;background:var(--amber);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* side */
+.side{border-left:1px solid var(--line)}
+.deck{margin:0 var(--pad);padding:0 0 20px;border-bottom:1px solid var(--line)}
+.deck .colhead{padding:0}
+.deck .h1{margin-bottom:4px}
+.swap{margin:16px 0;border-top:1px solid var(--line)}
+.swap div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--s)}
+.swap dt{font:700 var(--s)/1.5 "Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--ice2)}
+.swap dd{font-weight:500}
+.swap .warn dd{color:var(--amber)}
+.acts{display:flex;gap:10px}
+.queue{padding:0 var(--pad) 8px}
+.queue .colhead{padding:0;height:48px}
+.queue li{padding:10px 0;border-top:1px solid var(--line)}
+.queue b{font-weight:600}
+.alert{display:grid;grid-template-columns:20px 1fr;gap:12px;margin:8px var(--pad);padding:14px 16px;background:rgba(227,38,47,.12);border-left:4px solid var(--red)}
+.alert b{display:block;color:#ff6b72;font-weight:600}
+.alert p{font-size:var(--s);color:var(--ice);margin:2px 0 12px}
+</style>
+</head>
+<body>
+<header class="bug">
+  <div class="brand">local-ai</div>
+  <div class="seg"><span class="cap">On ice</span><span class="v">qwen3:8b</span><span class="dim">· 16K ctx</span></div>
+  <div class="seg"><span class="led">41.2</span><span class="cap">tok/s</span></div>
+  <div class="seg"><span class="cap">VRAM</span><span class="led">8.4</span><span class="dim">/ 12.0 GB</span></div>
+  <div class="seg"><span class="cap">GPU</span><span class="led">61</span><span class="dim">°C · 182 W</span></div>
+  <button class="btn free" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 1.5v5"/><path d="M4 3.4a4.6 4.6 0 1 0 6 0"/></svg>Free the GPU</button>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#">Agents</a><a href="#" class="on" aria-current="page">Run</a><a href="#">Arena</a><a href="#">Experiments</a><a href="#">Bench</a><a href="#">Sandbox</a>
+  <p class="deckmini"><span class="cap">On deck</span>Arena · Pixel Bard vs Captain Hindsight <span class="dim">after this run</span></p>
+</nav>
+<section class="budget" aria-label="VRAM budget">
+  <div class="bhead"><h2 class="h">VRAM budget</h2><span class="dim">RTX 4070 Super · 12.0 GB · 48 cells · 1 cell = 256 MiB</span>
+    <ul class="legend"><li><i style="background:var(--desk)"></i>Desktop<b>1.5 GB</b></li><li><i style="background:var(--ice)"></i>Weights<b>5.6 GB</b></li><li><i style="background:var(--amber)"></i>Context / KV<b>1.3 GB</b></li><li><i style="background:rgba(233,241,245,.12);box-shadow:inset 0 0 0 1px var(--edge)"></i>Free<b>3.6 GB</b></li></ul></div>
+  <div class="rink" role="img" aria-label="8.4 of 12.0 GB used: desktop 1.5, weights 5.6, context 1.3, free 3.6. Caution line 9.5 GB, spill line 11.0 GB. On-deck job peaks at 10.0 GB.">
+    <div class="ice"><span class="mk ctr"></span><span class="mk bl" style="left:79.167%"><em>Caution 9.5</em></span><span class="mk bl" style="left:91.667%"><em>Spill 11.0</em></span><span class="mk proj" style="left:83.333%"><em>On deck peak 10.0</em></span></div>
+  </div>
+</section>
+<main>
+  <aside class="col bench" aria-labelledby="bh">
+    <div class="colhead"><h2 id="bh" class="h">The bench</h2><button class="btn sm" type="button">New agent</button></div>
+    <ul>
+      <li class="ag"><span class="av a1">CH</span><div><b>Captain Hindsight</b><small>gemma4:12b-it-qat · 64K</small></div><div class="r"><b>8.6 GB</b><small>fits · tight</small></div></li>
+      <li class="ag on" aria-current="true"><span class="av a2">GC</span><div><b>Grumble the Critic</b><small>qwen3:8b · 16K</small></div><div class="r"><span class="tag">On ice</span><small>6.9 GB</small></div></li>
+      <li class="ag"><span class="av a3">PB</span><div><b>Pixel Bard</b><small>gemma3:4b · 8K</small></div><div class="r"><b>3.9 GB</b><small>fits</small></div></li>
+      <li class="ag"><span class="av a4">S.</span><div><b>Socrates.exe</b><small>qwen3.5:9b · 32K</small></div><div class="r"><b>8.1 GB</b><small>fits</small></div></li>
+      <li class="ag"><span class="av a5">DC</span><div><b>Dungeon Clerk</b><small>qwen3.5:4b · 16K</small></div><div class="r"><b>4.4 GB</b><small>fits</small></div></li>
+    </ul>
+    <p class="foot dim">Tools on the bench: read_file, write_file, list_dir. Shell and network are off.</p>
+  </aside>
+  <section class="col run" aria-labelledby="rh">
+    <div class="runhead"><span class="av a2">GC</span><div class="t"><h1 id="rh" class="h1">Grumble the Critic</h1><p class="dim">Reviewing “a haiku about a Zamboni” · qwen3:8b · temp 0.7 · run 0147</p></div>
+      <span class="live cap"><i></i>Streaming</span>
+      <button class="btn" type="button"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="currentColor"/></svg>Stop</button></div>
+    <div class="stats">
+      <div><span class="cap">Speed</span><span class="led">41.2</span><span class="dim">tok/s</span></div>
+      <div><span class="cap">Context fill</span><span class="led">6,912</span><span class="dim">/ 16,384 tokens · 42%</span><span class="bar"><i style="width:42.2%"></i></span></div>
+      <div><span class="cap">Output</span><span class="led">583</span><span class="dim">tokens</span></div>
+      <div><span class="cap">Elapsed</span><span class="led">00:14</span></div>
+    </div>
+    <div class="feed" aria-live="polite">
+      <p class="you"><span class="cap">You</span>Review the haiku in workspace/haiku.txt. Be honest. Be Grumble.</p>
+      <p><span class="chip"><b>read_file</b>workspace/haiku.txt<svg width="12" height="12" viewBox="0 0 12 12" aria-label="succeeded"><path d="M2 6.5l2.6 2.6L10.2 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dim">3 lines · 18 ms</span></span></p>
+      <blockquote>Midnight on the ice<br>the Zamboni hums its hymn<br>fresh glass, no regrets</blockquote>
+      <p>Fine. I read it. Three lines, five-seven-five, the bare minimum a syllable counter could ask for.</p>
+      <p>“Hums its hymn” is doing a lot of alliterative heavy lifting for a machine that is, at heart, a very slow bathtub on wheels. I’ll allow it. “Fresh glass” is the one honest image here: anyone who has watched the resurface between periods knows that sheen.</p>
+      <p>“No regrets” is the problem. It’s a fridge magnet. The Zamboni has exactly one regret, and it is the puck someone left by the far boards. Give me that instead and this goes from a five to a<span class="caret" aria-hidden="true"></span></p>
+    </div>
+  </section>
+  <aside class="col side">
+    <section class="deck" aria-labelledby="dh">
+      <div class="colhead"><h2 id="dh" class="h">On deck</h2><span class="dim">next GPU job</span></div>
+      <h3 class="h1">Limerick duel</h3>
+      <p class="dim">Arena · Pixel Bard vs Captain Hindsight, run one after the other</p>
+      <dl class="swap">
+        <div><dt>Unload</dt><dd>qwen3:8b · 5.6 GB</dd></div>
+        <div><dt>Load</dt><dd>gemma4:12b-it-qat · 7.2 GB</dd></div>
+        <div class="warn"><dt>Peak</dt><dd>10.0 / 12.0 GB · past caution</dd></div>
+      </dl>
+      <div class="acts"><button class="btn pri" type="button">Start after this run</button><button class="btn" type="button">Hold</button></div>
+    </section>
+    <section class="queue" aria-labelledby="qh">
+      <div class="colhead"><h2 id="qh" class="h">Up next</h2><span class="dim">2 queued</span></div>
+      <ol>
+        <li><b>Debate · Socrates.exe vs Grumble</b><small>Is a hot dog a sandwich? Capped at 8 turns, 4K tokens</small></li>
+        <li><b>Bench · gemma3:4b</b><small>Measure speed and VRAM at 4K, 16K and 32K context</small></li>
+      </ol>
+    </section>
+    <div class="alert" role="alert">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="#e3262f" stroke-width="1.8" stroke-linejoin="round"><path d="M10 2.5l8 14.5H2z"/><path d="M10 8v4.2M10 14.4v.4" stroke-linecap="round"/></svg>
+      <div><b>qwen3:30b-a3b at 32K won’t fit</b><p>Needs 19.6 GB. 7.6 GB would spill to CPU and crawl.</p>
+        <div class="acts"><button class="btn sm" type="button">Try 8K context</button><button class="btn sm" type="button">Dismiss</button></div></div>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

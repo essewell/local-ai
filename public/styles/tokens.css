@@ -1,0 +1,93 @@
+/* The table: warm card-black felt, raised panels, foil gold for mana, sleeve teal for live state. */
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --ground: #17130f;
+  --s1: #1f1a14;
+  --s2: #28211a;
+  --s3: #31291f;
+  --line: #3a3127;
+  --line2: #4c4032;
+
+  /* foil gold: mana, selection, the one primary action */
+  --gold: #d4a83a;
+  --gold-hi: #e6bf5c;
+  --gold-d: #8a6d27;
+  --gold-ink: #1a140c;
+  --gold-wash: #2b2416;
+
+  /* sleeve teal: context, live state, focus */
+  --teal: #1d6b73;
+  --teal-m: #2e8790;
+  --teal-l: #7cc0c6;
+  --teal-wash: #14282a;
+
+  /* text */
+  --bone: #ece6d8;
+  --mute: #a69d8d;
+  --dim: #766d60;
+
+  /* VRAM other apps hold */
+  --desk: #8c8577;
+
+  /* reserved for spill, OOM and errors */
+  --danger: #b8322a;
+  --danger-l: #ec8076;
+  --danger-wash: #2a1612;
+
+  /* art-only clay, never used for UI state */
+  --clay: #c08a5a;
+
+  /* type */
+  --disp: "Grenze", Georgia, serif;
+  --body: "Archivo", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --t-xs: 0.786rem;   /* 11px at the 14px base */
+  --t-sm: 0.857rem;   /* 12 */
+  --t-md: 0.929rem;   /* 13 */
+  --t-base: 1rem;     /* 14 */
+  --t-read: 1.071rem; /* 15, streamed model text */
+  --t-h3: 1.143rem;   /* 16 */
+  --t-h2: 1.5rem;     /* 21 */
+  --t-h1: 1.857rem;   /* 26 */
+  --t-logo: 1.786rem; /* 25 */
+
+  /* space (4px grid at the base size) */
+  --sp-1: 0.286rem;
+  --sp-2: 0.571rem;
+  --sp-3: 0.857rem;
+  --sp-4: 1.143rem;
+  --sp-5: 1.429rem;
+  --sp-6: 1.714rem;
+  --sp-8: 2.286rem;
+
+  /* radius */
+  --r-chip: 0.286rem;
+  --r-btn: 0.429rem;
+  --r-art: 0.429rem;
+  --r-panel: 0.714rem;
+  --r-card: 0.857rem;
+
+  /* depth: offset + soft blur, warm-black shadow */
+  --sh-1: 0 0.143rem 0.429rem -0.143rem rgb(0 0 0 / 0.5);
+  --sh-2: 0 0.714rem 1.429rem -0.571rem rgb(0 0 0 / 0.65);
+  --sh-gold: 0 1.286rem 2.286rem -1rem rgb(212 168 58 / 0.4);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 260ms;
+  --dur-3: 620ms;
+
+  /* layout */
+  --bar-h: 4rem;
+  --side-w: 25rem;
+  --facts-w: 18rem;
+  --hand-h: 22rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; }
+}
