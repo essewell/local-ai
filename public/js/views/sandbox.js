@@ -19,7 +19,7 @@ const RUNS_LOOKUP = 200;         // the server's /api/runs cap; older runs fall 
 const FALLBACK_HISTORY_CAP = 100;
 const FALLBACK_LIST_CAP = 400;
 const FALLBACK_FILE_CAP_BYTES = 256 * KB;
-const SELECTED_KEY = 'local-ai:selected-agent'; // shortcut: same key as views/table.js; share it if a third view needs it
+const SELECTED_KEY = 'spuddeck:selected-agent'; // shortcut: same key as views/table.js; share it if a third view needs it
 const FILE_TOOLS = ['list_files', 'read_file', 'write_file', 'append_file'];
 
 const asDate = (iso) => new Date(/Z|\+/.test(iso) ? iso : `${iso}Z`);
@@ -148,7 +148,7 @@ function HouseRules({ status }) {
     <div class="panel-head"><${SbIcon} name="fence" class="sb-rules-ico" /><h2 id="sb-rules-h">House rules</h2></div>
     <p class="sub">Agents play inside this one folder. The fence is checked in code on every path.</p>
     <div class="sb-root"><code>${root ?? 'workspace/'}</code></div>
-    ${root ? null : html`<p class="sb-fine">The folder set by <code>LOCAL_AI_WORKSPACE</code>, or <code>local-ai/workspace</code> by default.</p>`}
+    ${root ? null : html`<p class="sb-fine">The folder set by <code>SPUDDECK_WORKSPACE</code>, or the app's <code>workspace</code> folder by default.</p>`}
     <dl class="sb-rules-list">
       <div><dt>Tools</dt><dd><ul class="chips">${offered.map((t) => html`<li class="chip"><code>${t}</code></li>`)}</ul></dd></div>
       <div><dt>Off</dt><dd><ul class="chips">

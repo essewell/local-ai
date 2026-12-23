@@ -13,7 +13,7 @@ import { ErrorCard } from '../ui/error-card.js';
 import { PlanPickers, TokenEstimate, useModels, useStatusConfig, costText } from '../ui/cast-plan.js';
 import { RunStream, digest, useStickToBottom } from '../ui/run-stream.js';
 
-const SELECTED_KEY = 'local-ai:selected-agent';
+const SELECTED_KEY = 'spuddeck:selected-agent';
 const ACTIVE = new Set(['queued', 'fit', 'loading', 'swapping', 'running']);
 const HOLD_FOCUS = new Set(['queued', 'running']); // while the shown run is in one of these, a newly queued run doesn't steal the panel
 const fmt = new Intl.NumberFormat();

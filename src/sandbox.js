@@ -25,7 +25,8 @@ export function resolveInWorkspace(root, rel) {
   }
   // Files Explorer acts on by itself (icon fetches over SMB) would let a model reach the network; refuse them.
   if (SHELL_FILES.test(segs[segs.length - 1])) throw Err.pathRejected(`"${rel}" is a Windows shell file type the sandbox refuses.`);
-  const abs = path.resolve(root, p);
+  // Resolve the split segments, not the raw string: outside Windows "\" is a legal file name character.
+  const abs = path.resolve(root, ...segs);
   const relCheck = path.relative(root, abs);
   if (relCheck.startsWith('..') || path.isAbsolute(relCheck)) throw Err.pathRejected(`"${rel}" is outside the workspace.`);
 

@@ -1,5 +1,5 @@
 ---
-name: local-ai
+name: SpudDeck
 description: A local agent lab on one 12 GB GPU, played as a collectible card table where agents are cards and VRAM is mana.
 colors:
   ground: "#17130f"
@@ -123,13 +123,13 @@ components:
     textColor: "{colors.bone}"
 ---
 
-# Design System: local-ai
+# Design System: SpudDeck
 
 ## Overview
 
 **Creative North Star: "The Foil Deck"**
 
-local-ai is a card table. Agents are playable cards, and the 12 GB of VRAM is a mana pool that every card draws from. The ground is warm card-black felt, panels are raised sleeves of slightly lighter brown-black, and the only saturated things are foil gold (mana, selection, the one primary action) and sleeve teal (live state, context, focus). It is built to stay open on a second monitor in a dim room, so it is dark, low-glare, and quiet while idle.
+SpudDeck is a card table. Agents are playable cards, and the 12 GB of VRAM is a mana pool that every card draws from. The ground is warm card-black felt, panels are raised sleeves of slightly lighter brown-black, and the only saturated things are foil gold (mana, selection, the one primary action) and sleeve teal (live state, context, focus). It is built to stay open on a second monitor in a dim room, so it is dark, low-glare, and quiet while idle.
 
 Density is high but legible. One screen shows the live run, the pool, the queue, and the whole hand of cards at once, and type scales with the viewport (the root size is clamped between 13px and 26px) so ultrawide and 4K screens never get tiny fixed-pixel text. Data is honest: every number comes from a measurement or is marked as an estimate.
 

@@ -10,7 +10,7 @@ import { gb } from '../ui/mana.js';
 import { ErrorCard } from '../ui/error-card.js';
 import { FitPreview, CtxPicker } from '../ui/agents-fit.js';
 
-const SELECTED_KEY = 'local-ai:selected-agent'; // the Table reads this on mount to pick its card
+const SELECTED_KEY = 'spuddeck:selected-agent'; // the Table reads this on mount to pick its card
 const NEW = 'new';
 const LIMITS = { name: 40, tagline: 80, personality: 1200 }; // mirrors src/agents.js
 const FIELDS = new Set(['name', 'tagline', 'personality', 'model', 'tools', 'temperature']);

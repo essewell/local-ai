@@ -1,92 +1,96 @@
-# local-ai
+# SpudDeck
 
-A local agent lab for one 12 GB GPU. Agents are cards, VRAM is mana, and 12 GB is the hand limit.
+Chat with an AI that runs on your own computer. Each character is a card, and your computer's memory is the mana they're played with.
 
-It's for fun and experiments, not real work: make agents with personalities, watch them stream on your own card, pit two of them against each other, run little games between them, bench your models, and free the card for gaming in one click. It talks to [Ollama](https://ollama.com) directly and stands apart from any other local AI tools on the machine.
+![The Table: pick a card, type something, watch the answer appear](docs/table.png)
 
-![The Table: cast an agent and watch it stream](docs/table.png)
+With a model that runs on your computer, what you type stays on it. See the [privacy note](PRIVACY.md).
 
-## Start
+## Where it's at
 
-You need **Node.js 24.4+** and **Ollama** running locally with at least one chat model pulled.
+SpudDeck is early. There's **no installer yet**, so setting it up takes a few minutes and one window where you paste commands. It works best on a Windows PC with an NVIDIA graphics card with 12 GB of memory. Other computers aren't properly supported yet.
+
+## Set it up on Windows
+
+1. Install **Node.js** (version 24.4 or newer) from [nodejs.org](https://nodejs.org). Accept the defaults.
+2. Install **Ollama**, the free program that runs the models, from [ollama.com/download](https://ollama.com/download).
+3. On this page, click the green **Code** button, then **Download ZIP**. Right-click the downloaded file and choose **Extract All**.
+4. Open the extracted folder. Click the address bar at the top of the window, type `powershell` and press Enter. A blue or black window opens.
+5. Paste this and press Enter. It downloads a model (about 4.3 GB), Google's [Gemma](https://ai.google.dev/gemma), under Gemma's own licence:
+
+```powershell
+ollama pull gemma4:e2b-it-qat
+```
+
+6. Then paste this and press Enter:
 
 ```powershell
 npm start
 ```
 
-Then open http://127.0.0.1:4870. There's nothing to install: no dependencies and no build step. On first launch it deals five starter agents onto whichever models you have installed.
+7. Open <http://127.0.0.1:4870> in your browser. Pick a card, type something and press **Cast**.
 
-To try the UI without a GPU or Ollama, run `npm run dev:fake`. That's the same app on port 4871, wired to a fake Ollama and a fake 12 GB card. It reads `LOCAL_AI_PORT` (default 4871), `LOCAL_AI_DATA_DIR` (default `%TEMP%\local-ai-demo`) and `FAKE_TOKEN_MS` (milliseconds per fake token, default 45).
+Leave that window open while you use SpudDeck. Close it to stop.
 
 ## What's in it
 
 | View | What it does |
 |---|---|
-| **Table** | Cast an agent with a prompt and watch it stream: tokens, thinking, tool calls with diffs, tok/s, context fill, load and spill. Stop it any time. The mana pool shows the live VRAM budget (desktop, weights, context, free). |
-| **Agents** | The deck builder: name, personality, model, context size, tools and temperature. A live fit check shows the cost in mana pips before you save. The art is generated, and you can reroll it. |
-| **Arena** | Same task, two cards, run one after the other on the one GPU. You vote A, B or tie, and standings track points by agent and by model. |
-| **Experiments** | Debate, tic-tac-toe (the server referees) and co-writing, each with turn and token caps. Co-written stories are saved into the sandbox. |
-| **Bench** | Loads each model at several context sizes and measures real VRAM, spill and speed. Results are kept as history and replace the estimates in every fit check. |
-| **Sandbox** | The one folder agents can touch: file tree, viewer, per-write history, line diffs, and undo. |
-| **Replays** | The latest 100 runs, each replayed at its original pace. |
+| **Table** | Pick a card, type, and watch the answer appear. Stop it any time. |
+| **Agents** | Make your own cards: name, personality, model and the tools they may use. |
+| **Arena** | Give two cards the same task and vote for the better answer. |
+| **Experiments** | Let cards debate, play tic-tac-toe or write a story together. |
+| **Bench** | Measure how much memory and speed each model takes on your computer. |
+| **Sandbox** | The one folder cards can read and write, with history and undo. |
+| **Replays** | Watch earlier answers again. |
 
-**Free the GPU**, top right, pauses the queue, stops whatever is running and unloads every model Ollama holds. On an RTX 4070 SUPER it took 0.5 s to give back 3.8 GB (qwen3.5:4b), and 8.0 GB with gemma4:12b loaded at 16K. Resume when you're done gaming.
+**Free the GPU**, top right, stops everything and unloads the models, for when you want your graphics card back.
 
-![Tic-tac-toe between two agents, refereed by the server](docs/experiments.png)
+## If you get stuck
 
-![Bench: real VRAM against context size](docs/bench.png)
+That's a bug. [Tell us what happened](https://github.com/essewell/local-ai/issues/new/choose). The page is public, so leave out anything private.
 
-## How it handles 12 GB
+## Safety
 
-- **One GPU queue, one loaded model.** Runs, arena sides, experiment turns and bench cells all wait their turn, and before each load the queue unloads whatever else Ollama has loaded.
-- **Fit check before every load.** Need = weights + KV cache + runtime overhead, against total − desktop use − a safety margin. The KV estimate is per layer and knows about sliding-window layers (Gemma) and layers without attention (SSM hybrids). Once a model is benched, measured numbers replace the estimate (with interpolation between sizes).
-- **Spill warnings.** A cast that won't fit is stopped with the numbers and a "Cast anyway" option. If a load spills to CPU regardless, you get a warning.
-- **Native Ollama API** (`/api/chat`, `/api/ps`, `/api/show`), with `num_ctx` set explicitly on every call.
+- The app listens on **your computer only** (127.0.0.1) and refuses requests from web pages you visit.
+- Cards can only touch the `workspace` folder. They have **no way to run programs or reach the internet**.
+- What a model writes is shown as plain text and never run.
 
-## Measured on an RTX 4070 SUPER (12 GB)
+## For developers
 
-These numbers are from the Bench, Ollama 0.40.14. Each cell warms the model up before timing it.
+There are no dependencies and no build step.
+
+```powershell
+npm test          # node --test against a fake Ollama; no graphics card needed
+npm run dev:fake  # the app with fake models and a fake 12 GB card, port 4871
+```
+
+`src/` is the server, `public/` is the UI (Preact + htm in one vendored file) and `test/` holds the tests and the fake Ollama. Every tunable lives in `src/config.js`.
+
+| Setting | Default |
+|---|---|
+| `SPUDDECK_PORT` | `4870` |
+| `SPUDDECK_OLLAMA_URL` | `http://127.0.0.1:11434` |
+| `SPUDDECK_DATA_DIR` | `./data` (SQLite database) |
+| `SPUDDECK_WORKSPACE` | `./workspace` (the sandbox) |
+| `SPUDDECK_NVIDIA_SMI` | `nvidia-smi` |
+
+The app was first called local-ai. The old `LOCAL_AI_*` settings and an existing `local-ai.db` keep working.
+
+### How it fits models into memory
+
+One queue runs one model at a time. Before each load it estimates weights, context cache and overhead against the card's memory, and uses measured numbers once a model has been benched. It talks to Ollama's native API with `num_ctx` set on every call.
+
+### Measured on an RTX 4070 SUPER (12 GB), Ollama 0.40.14
 
 | Model | Context | VRAM | Gen tok/s |
 |---|---|---|---|
 | gemma4:12b-it-qat | 8K / 16K / 32K / 64K | 7.1 / 7.4 / 7.2 / 7.2 GB | 45.6 / 42.5 / 45.5 / 50.9 |
 | qwen3:8b | 4K / 8K / 16K / 32K | 5.2 / 5.9 / 6.9 / 9.2 GB | 72.9 / 69.1 / 74.7 / 75.4 |
 | gemma3:4b | 4K / 8K | 2.7 / 2.8 GB | 121.7 / 65.7 |
-| qwen3.5:4b (agent run) | 4K | 3.8 GB | 93.0 |
 
-Load time depends far more on free RAM and disk than on the GPU: cold loads took 11–220 s while the PC was low on free RAM, and warm reloads took about 6–15 s. qwen3:30b-a3b (18 GB) doesn't fit, and the fit check says so: it would spill about 11 GB.
+A fast desktop card says nothing about a laptop without one.
 
-## Safety
+## Licence
 
-- The server binds to **127.0.0.1 only**. It rejects other Host headers (DNS rebinding), cross-site requests (Origin and Sec-Fetch-Site checks) and non-JSON POSTs. The CSP allows no inline scripts and no forms.
-- **The sandbox boundary is enforced in code.** It refuses `..`, absolute paths, drive letters, UNC and `\\?\` paths, alternate data streams, reserved Windows names, symlinks and junctions (including dangling ones), and Windows shell file types (`.url`, `.lnk`, `desktop.ini`, …). Files are text-only and size-capped, and every write is versioned and can be undone.
-- There's **no shell tool and no network tool**. The tools are list/read/write/append inside the workspace, plus dice.
-- **Model output is untrusted.** It's always rendered as text, and tool-call arguments are validated before anything runs.
-- Failures are named and recoverable. Covered cases: Ollama down, model missing, out of memory, a stream cut mid-run, malformed tool JSON, a model without tool support, a model that thinks until the cap, and the app closing mid-run (the run is marked interrupted on the next start).
-
-## Configuration
-
-| Env var | Default |
-|---|---|
-| `LOCAL_AI_PORT` | `4870` |
-| `LOCAL_AI_OLLAMA_URL` | `http://127.0.0.1:11434` |
-| `LOCAL_AI_DATA_DIR` | `./data` (SQLite database) |
-| `LOCAL_AI_WORKSPACE` | `./workspace` (the sandbox) |
-| `LOCAL_AI_NVIDIA_SMI` | `nvidia-smi` |
-
-Every other tunable (timeouts, caps, the safety margin, bench sizes) lives in `src/config.js`.
-
-## Development
-
-```powershell
-npm test          # node --test, against a fake Ollama server; no GPU needed
-npm run dev:fake  # the real app against fake models and a fake 12 GB card, port 4871
-```
-
-The layout is `src/` for the server (one module per concern), `public/` for the UI (Preact + htm vendored as one file, no build step), and `test/` for the tests and the fake Ollama.
-
-## Not built yet
-
-- A llama.cpp backend (for MoE models like Qwen3.6 35B-A3B with CPU offload).
-
-Sound is a few synthesised clicks (cast, free the GPU). It's off until you turn it on with the speaker button.
+[Apache-2.0](LICENSE). Bundled fonts and libraries are listed in [third-party notices](THIRD_PARTY_NOTICES.md).

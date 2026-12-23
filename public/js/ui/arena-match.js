@@ -13,7 +13,7 @@ import { RunStream, digest } from './run-stream.js';
 import { ctxK } from './card.js';
 import { gb } from './mana.js';
 
-export const SETUP_KEY = 'local-ai:arena-setup';
+export const SETUP_KEY = 'spuddeck:arena-setup';
 const SIDES = ['a', 'b'];
 const VOTE_KEYS = { 1: 'a', 2: 'b', 3: 'tie' };
 const EARLY_BUFFER_MAX = 4000; // run events that arrive before we know the match's run ids

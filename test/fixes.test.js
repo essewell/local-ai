@@ -93,7 +93,7 @@ describe('fixes', () => {
   });
 
   test('openDb adds the count columns to a database made before they existed', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'local-ai-mig-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spuddeck-mig-'));
     try {
       const old = new DatabaseSync(path.join(dir, 'local-ai.db'));
       old.exec('CREATE TABLE file_versions (id TEXT PRIMARY KEY, path TEXT NOT NULL, before TEXT, after TEXT, op TEXT NOT NULL, run_id TEXT, undone_at TEXT, created_at TEXT NOT NULL)');

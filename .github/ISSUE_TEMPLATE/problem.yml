@@ -1,0 +1,29 @@
+name: Something went wrong
+description: SpudDeck did something unexpected, or you got stuck.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you got stuck, that counts as a bug. This page is public: leave out your name, email, file paths and anything private you typed into SpudDeck.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you click or type, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      description: For example "Windows 11 laptop, 8 GB memory, no graphics card". Don't include the computer's name.
+  - type: input
+    id: model
+    attributes:
+      label: Which model?
+      description: Shown on the card, for example gemma4:e2b-it-qat.

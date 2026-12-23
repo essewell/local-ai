@@ -125,7 +125,7 @@ const ACC_KINDS = ['crown', 'wizard', 'horns', 'antenna', 'monocle', 'headset', 
 const FIELD_KINDS = ['stripes', 'checks', 'dots', 'waves', 'scales'];
 
 export function drawing(seed) {
-  const r = seeded(String(seed || 'local-ai'));
+  const r = seeded(String(seed || 'SpudDeck'));
   const f = pick(r, FIELDS);
   const fieldKind = pick(r, FIELD_KINDS);
   const headFill = pick(r, HEADS);

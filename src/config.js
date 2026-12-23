@@ -5,17 +5,19 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = process.env;
 const MIB = 1024 * 1024;
+// LOCAL_AI_* is the old name; still honoured so existing setups keep their data.
+const set = (name) => env[`SPUDDECK_${name}`] ?? env[`LOCAL_AI_${name}`];
 
 export const config = {
   root: ROOT,
   host: '127.0.0.1', // never 0.0.0.0: this app is local-only by design
-  port: Number(env.LOCAL_AI_PORT ?? 4870),
-  ollamaUrl: env.LOCAL_AI_OLLAMA_URL ?? 'http://127.0.0.1:11434',
-  dataDir: path.resolve(env.LOCAL_AI_DATA_DIR ?? path.join(ROOT, 'data')),
-  workspaceDir: path.resolve(env.LOCAL_AI_WORKSPACE ?? path.join(ROOT, 'workspace')),
+  port: Number(set('PORT') ?? 4870),
+  ollamaUrl: set('OLLAMA_URL') ?? 'http://127.0.0.1:11434',
+  dataDir: path.resolve(set('DATA_DIR') ?? path.join(ROOT, 'data')),
+  workspaceDir: path.resolve(set('WORKSPACE') ?? path.join(ROOT, 'workspace')),
   publicDir: path.join(ROOT, 'public'),
-  nvidiaSmi: env.LOCAL_AI_NVIDIA_SMI ?? 'nvidia-smi',
-  fakeGpu: env.LOCAL_AI_FAKE_GPU ?? null, // "totalMiB,usedMiB" in tests
+  nvidiaSmi: set('NVIDIA_SMI') ?? 'nvidia-smi',
+  fakeGpu: set('FAKE_GPU') ?? null, // "totalMiB,usedMiB" in tests
 
   gpuPollMs: 2000,
   nvidiaSmiTimeoutMs: 5000,

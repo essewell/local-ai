@@ -1,5 +1,5 @@
 // Opt-in clicks, synthesised with WebAudio. Off unless the user turns it on; the choice is remembered.
-const KEY = 'local-ai:sound';
+const KEY = 'spuddeck:sound';
 let ctx = null;
 
 export const soundEnabled = () => localStorage.getItem(KEY) === 'on';

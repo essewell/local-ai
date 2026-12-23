@@ -5,13 +5,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { startFakeOllama, DEMO_MODELS } from '../test/fake-ollama.js';
 
-const port = Number(process.env.LOCAL_AI_PORT ?? 4871);
-const dir = process.env.LOCAL_AI_DATA_DIR ?? path.join(os.tmpdir(), 'local-ai-demo');
+const port = Number(process.env.SPUDDECK_PORT ?? 4871);
+const dir = process.env.SPUDDECK_DATA_DIR ?? path.join(os.tmpdir(), 'spuddeck-demo');
 fs.mkdirSync(dir, { recursive: true });
 const fake = await startFakeOllama({ models: { ...DEMO_MODELS, 'fake:oom': { size: 4 * 1024 ** 3, behavior: 'oom' } }, tokenMs: Number(process.env.FAKE_TOKEN_MS ?? 45) });
 
-process.env.LOCAL_AI_DATA_DIR = dir;
-process.env.LOCAL_AI_WORKSPACE = path.join(dir, 'workspace');
+process.env.SPUDDECK_DATA_DIR = dir;
+process.env.SPUDDECK_WORKSPACE = path.join(dir, 'workspace');
 const { createApp } = await import('../src/app.js');
 const { createOllama } = await import('../src/ollama.js');
 
@@ -26,4 +26,4 @@ const app = createApp({
   },
 });
 const p = await app.listen(port);
-console.log(`local-ai DEMO (fake Ollama ${fake.url}, data ${dir}) on http://127.0.0.1:${p}`);
+console.log(`SpudDeck DEMO (fake Ollama ${fake.url}, data ${dir}) on http://127.0.0.1:${p}`);

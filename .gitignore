@@ -4,3 +4,4 @@ workspace/
 .impeccable/live/
 .impeccable/review/*.tmp
 *.log
+.impeccable/review/

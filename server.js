@@ -6,10 +6,10 @@ import { config } from './src/config.js';
 const app = createApp();
 try {
   const port = await app.listen();
-  console.log(`local-ai is on the ice: http://127.0.0.1:${port}  (Ollama: ${config.ollamaUrl})`);
+  console.log(`SpudDeck is on the ice: http://127.0.0.1:${port}  (Ollama: ${config.ollamaUrl})`);
   if (app.runs.orphanedAtStart) console.log(`Marked ${app.runs.orphanedAtStart} run(s) interrupted by the last shutdown.`);
 } catch (e) {
-  if (e.code === 'EADDRINUSE') console.error(`Port ${config.port} is busy. Set LOCAL_AI_PORT to another port and retry.`);
+  if (e.code === 'EADDRINUSE') console.error(`Port ${config.port} is busy. Set SPUDDECK_PORT to another port and retry.`);
   else console.error(e);
   process.exit(1);
 }
