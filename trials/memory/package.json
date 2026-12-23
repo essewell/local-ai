@@ -1,0 +1,48 @@
+{
+  "name": "spuddeck-trial",
+  "productName": "SpudDeckTrial",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Throwaway packaging trial: the current app in a bare Electron window.",
+  "author": "SpudDeck",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win zip --x64 --publish never"
+  },
+  "build": {
+    "appId": "trial.spuddeck.memory",
+    "files": [
+      "main.mjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../src",
+        "to": "srv/src"
+      },
+      {
+        "from": "../../public",
+        "to": "srv/public"
+      },
+      {
+        "from": "../../package.json",
+        "to": "srv/package.json"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "measure",
+        "to": "."
+      }
+    ],
+    "win": {
+      "target": "zip"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
