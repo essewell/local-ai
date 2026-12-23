@@ -1,0 +1,22 @@
+{
+  "extends": null,
+  "toolsets": { "winCodeSign": "1.1.0" },
+  "appId": "trial.spuddeck.msix",
+  "productName": "SpudDeckTrial",
+  "directories": { "output": "dist-msix", "buildResources": "../msix/build" },
+  "files": ["main.mjs", "package.json"],
+  "extraResources": [
+    { "from": "../../src", "to": "srv/src" },
+    { "from": "../../public", "to": "srv/public" },
+    { "from": "../../package.json", "to": "srv/package.json" },
+    { "from": "../msix/get-ollama.mjs", "to": "get-ollama.mjs" }
+  ],
+  "win": { "target": "appx" },
+  "appx": {
+    "identityName": "SpudDeckTrial",
+    "applicationId": "SpudDeckTrial",
+    "publisher": "CN=SpudDeckTrial",
+    "publisherDisplayName": "SpudDeck trial",
+    "displayName": "SpudDeck MSIX trial"
+  }
+}
