@@ -57,12 +57,17 @@ function Median($values) {
   if ($n % 2) { $s[($n - 1) / 2] } else { [math]::Round(($s[$n / 2 - 1] + $s[$n / 2]) / 2, 1) }
 }
 function Collect($count, $gap) {
-  1..$count | ForEach-Object { Write-Host "  sample $_ of $count"; Get-Sample; Start-Sleep -Seconds $gap }
+  1..$count | ForEach-Object {
+    Write-Host "  sample $_ of $count"; $s = Get-Sample
+    # no processes means it closed; summing nothing would report 0 MB, which reads as a pass
+    if (-not $s.count) { Say "SpudDeck closed during the test, so there is no result. Please send back this file:`n$env:APPDATA\SpudDeckTrial\spuddeck-trial.log"; exit 1 }
+    $s; Start-Sleep -Seconds $gap
+  }
 }
 function Summary($label, $samples) {
   "$label (private memory, MB): median $(Median $samples.wsMB), highest $(($samples.wsMB | Measure-Object -Maximum).Maximum)"
   "$label (committed, MB):      median $(Median $samples.commitMB), highest $(($samples.commitMB | Measure-Object -Maximum).Maximum)"
-  "$label processes: $(Median $samples.count); Ollama (not counted above), MB: median $(Median $samples.ollamaMB); free RAM, MB: lowest $(($samples.freeRamMB | Measure-Object -Minimum).Minimum)"
+  "$label processes: $(Median ($samples | ForEach-Object count)); Ollama (not counted above), MB: median $(Median $samples.ollamaMB); free RAM, MB: lowest $(($samples.freeRamMB | Measure-Object -Minimum).Minimum)"
 }
 
 if (-not (Get-Process ([IO.Path]::GetFileNameWithoutExtension($ProcessName)) -ErrorAction SilentlyContinue) -and -not $RootId.Count) {

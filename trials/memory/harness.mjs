@@ -47,7 +47,7 @@ async function run(name, port) {
   const url = `http://127.0.0.1:${port}`;
   const debug = verify ? ['--remote-debugging-port=0'] : [];
   const kids = [];
-  const start = (exe, args, cwd) => { const c = spawn(exe, args, { env, cwd, stdio: 'ignore' }); kids.push(c); return c; };
+  const t0 = Date.now(); const start = (exe, args, cwd) => { const c = spawn(exe, args, { env: { ...env, ELECTRON_ENABLE_LOGGING: '1' }, cwd, stdio: ['ignore', 'pipe', 'pipe'] }); c.stdout.on('data', (d) => process.stderr.write('[app] ' + d)); c.stderr.on('data', (d) => process.stderr.write('[app!] ' + d)); c.on('exit', (code, sig) => console.error('[exit]', c.pid, code, sig, ((Date.now() - t0) / 1000).toFixed(1) + 's')); kids.push(c); return c; };
   const roots = [];
   const up = async () => { for (let i = 0; i < 60; i++) { try { if ((await fetch(url + '/api/status')).ok) return; } catch {} await sleep(0.5); } throw new Error(`${name}: server never came up`); };
   try {
@@ -74,6 +74,9 @@ async function run(name, port) {
       await post(`/api/runs/stop?id=${rid}`, {});
     }
     return result;
+  } catch (e) {
+    try { console.error(fs.readFileSync(join(profile, 'spuddeck-trial.log'), 'utf8')); } catch {}
+    throw e;
   } finally {
     // only PIDs we spawned or found under our own temp profile
     const mine = sample(kids.map((k) => k.pid), t.browser ? profile : '').processes.map((p) => p.id);

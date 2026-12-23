@@ -1,0 +1,152 @@
+{
+ "electron-dev": {
+  "idle": {
+   "wsMB": 76.5,
+   "commitMB": 172.8,
+   "wsMaxMB": 76.8,
+   "processes": 4,
+   "last": [
+    {
+     "id": 43684,
+     "name": "electron.exe",
+     "type": "main",
+     "wsMB": 30.5,
+     "commitMB": 71
+    },
+    {
+     "id": 28012,
+     "name": "electron.exe",
+     "type": "gpu-process",
+     "wsMB": 17,
+     "commitMB": 61.5
+    },
+    {
+     "id": 21808,
+     "name": "electron.exe",
+     "type": "utility",
+     "wsMB": 5.8,
+     "commitMB": 9.2
+    },
+    {
+     "id": 56096,
+     "name": "electron.exe",
+     "type": "renderer",
+     "wsMB": 23,
+     "commitMB": 31.2
+    }
+   ]
+  },
+  "streaming": {
+   "wsMB": 99.65,
+   "commitMB": 196.89999999999998,
+   "wsMaxMB": 105.3,
+   "processes": 4,
+   "last": [
+    {
+     "id": 43684,
+     "name": "electron.exe",
+     "type": "main",
+     "wsMB": 31.8,
+     "commitMB": 72.7
+    },
+    {
+     "id": 28012,
+     "name": "electron.exe",
+     "type": "gpu-process",
+     "wsMB": 17,
+     "commitMB": 61.4
+    },
+    {
+     "id": 21808,
+     "name": "electron.exe",
+     "type": "utility",
+     "wsMB": 5.8,
+     "commitMB": 9.1
+    },
+    {
+     "id": 56096,
+     "name": "electron.exe",
+     "type": "renderer",
+     "wsMB": 50.7,
+     "commitMB": 58.9
+    }
+   ]
+  },
+  "runStatus": "running"
+ },
+ "electron-packaged": {
+  "idle": {
+   "wsMB": 73.6,
+   "commitMB": 170.7,
+   "wsMaxMB": 74.3,
+   "processes": 4,
+   "last": [
+    {
+     "id": 1440,
+     "name": "SpudDeckTrial.exe",
+     "type": "main",
+     "wsMB": 28.7,
+     "commitMB": 68.2
+    },
+    {
+     "id": 52708,
+     "name": "SpudDeckTrial.exe",
+     "type": "gpu-process",
+     "wsMB": 17.2,
+     "commitMB": 63.4
+    },
+    {
+     "id": 56080,
+     "name": "SpudDeckTrial.exe",
+     "type": "utility",
+     "wsMB": 5.7,
+     "commitMB": 9.1
+    },
+    {
+     "id": 31644,
+     "name": "SpudDeckTrial.exe",
+     "type": "renderer",
+     "wsMB": 22.4,
+     "commitMB": 30.6
+    }
+   ]
+  },
+  "streaming": {
+   "wsMB": 95.55,
+   "commitMB": 193.2,
+   "wsMaxMB": 101,
+   "processes": 4,
+   "last": [
+    {
+     "id": 1440,
+     "name": "SpudDeckTrial.exe",
+     "type": "main",
+     "wsMB": 29.6,
+     "commitMB": 69.5
+    },
+    {
+     "id": 52708,
+     "name": "SpudDeckTrial.exe",
+     "type": "gpu-process",
+     "wsMB": 17.1,
+     "commitMB": 63.3
+    },
+    {
+     "id": 56080,
+     "name": "SpudDeckTrial.exe",
+     "type": "utility",
+     "wsMB": 5.7,
+     "commitMB": 9
+    },
+    {
+     "id": 31644,
+     "name": "SpudDeckTrial.exe",
+     "type": "renderer",
+     "wsMB": 43.8,
+     "commitMB": 52.4
+    }
+   ]
+  },
+  "runStatus": "running"
+ }
+}

@@ -8,6 +8,17 @@ const base = app.isPackaged ? join(process.resourcesPath, 'srv') : fileURLToPath
 process.env.LOCAL_AI_DATA_DIR ??= join(app.getPath('userData'), 'data');
 process.env.LOCAL_AI_WORKSPACE ??= join(app.getPath('userData'), 'workspace');
 
+// Why did it stop? The packaged app once stopped answering mid-test and left no trace; this file is the trace.
+const trace = (...what) => {
+  try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.appendFileSync(join(app.getPath('userData'), 'spuddeck-trial.log'), `${new Date().toISOString()} ${process.pid} ${what.join(' ')}\n`); } catch {}
+};
+trace('start');
+process.on('uncaughtExceptionMonitor', (e) => trace('uncaught', e.stack));
+app.on('before-quit', () => trace('before-quit'));
+app.on('quit', (_e, code) => trace('quit', code));
+app.on('render-process-gone', (_e, _w, d) => trace('render-process-gone', d.reason, d.exitCode));
+app.on('child-process-gone', (_e, d) => trace('child-process-gone', d.type, d.reason, d.exitCode));
+
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => { // no top-level await: ESM main would block 'ready'
   const { createApp } = await import(pathToFileURL(join(base, 'src/app.js')).href);
@@ -15,6 +26,7 @@ else app.whenReady().then(async () => { // no top-level await: ESM main would bl
   const port = await server.listen(Number(process.env.LOCAL_AI_PORT ?? 0));
   const win = new BrowserWindow({ width: 1280, height: 800, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
+  win.on('close', () => trace('window closed'));
   await win.loadURL(`http://127.0.0.1:${port}/`);
 
   // Only the MSIX trial build ships this file (see ../msix/builder.json).
