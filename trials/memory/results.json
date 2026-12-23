@@ -1,74 +1,74 @@
 {
  "electron-dev": {
   "idle": {
-   "wsMB": 76.5,
-   "commitMB": 172.8,
-   "wsMaxMB": 76.8,
+   "wsMB": 74.2,
+   "commitMB": 170.1,
+   "wsMaxMB": 74.5,
    "processes": 4,
    "last": [
     {
-     "id": 43684,
+     "id": 32852,
      "name": "electron.exe",
      "type": "main",
-     "wsMB": 30.5,
-     "commitMB": 71
+     "wsMB": 28,
+     "commitMB": 67.3
     },
     {
-     "id": 28012,
+     "id": 52192,
      "name": "electron.exe",
      "type": "gpu-process",
      "wsMB": 17,
-     "commitMB": 61.5
+     "commitMB": 62.3
     },
     {
-     "id": 21808,
+     "id": 2936,
      "name": "electron.exe",
      "type": "utility",
-     "wsMB": 5.8,
-     "commitMB": 9.2
+     "wsMB": 5.6,
+     "commitMB": 8.9
     },
     {
-     "id": 56096,
+     "id": 15464,
      "name": "electron.exe",
      "type": "renderer",
-     "wsMB": 23,
-     "commitMB": 31.2
+     "wsMB": 23.3,
+     "commitMB": 31.6
     }
    ]
   },
   "streaming": {
-   "wsMB": 99.65,
-   "commitMB": 196.89999999999998,
-   "wsMaxMB": 105.3,
+   "wsMB": 96.69999999999999,
+   "commitMB": 192.75,
+   "wsMaxMB": 102.3,
    "processes": 4,
    "last": [
     {
-     "id": 43684,
+     "id": 32852,
      "name": "electron.exe",
      "type": "main",
-     "wsMB": 31.8,
-     "commitMB": 72.7
+     "wsMB": 29.6,
+     "commitMB": 69.5
     },
     {
-     "id": 28012,
+     "id": 52192,
      "name": "electron.exe",
      "type": "gpu-process",
      "wsMB": 17,
-     "commitMB": 61.4
+     "commitMB": 62.2
     },
     {
-     "id": 21808,
+     "id": 2936,
      "name": "electron.exe",
      "type": "utility",
-     "wsMB": 5.8,
-     "commitMB": 9.1
+     "wsMB": 5.6,
+     "commitMB": 9
     },
     {
-     "id": 56096,
+     "id": 15464,
      "name": "electron.exe",
      "type": "renderer",
-     "wsMB": 50.7,
-     "commitMB": 58.9
+     "wsMB": 50.1,
+     "commitMB": 58.7
     }
    ]
   },
@@ -76,77 +76,562 @@
  },
  "electron-packaged": {
   "idle": {
-   "wsMB": 73.6,
-   "commitMB": 170.7,
-   "wsMaxMB": 74.3,
+   "wsMB": 75.9,
+   "commitMB": 173,
+   "wsMaxMB": 76.6,
    "processes": 4,
    "last": [
     {
-     "id": 1440,
+     "id": 2316,
      "name": "SpudDeckTrial.exe",
      "type": "main",
-     "wsMB": 28.7,
-     "commitMB": 68.2
+     "wsMB": 30.9,
+     "commitMB": 70.5
     },
     {
-     "id": 52708,
+     "id": 21764,
      "name": "SpudDeckTrial.exe",
      "type": "gpu-process",
-     "wsMB": 17.2,
-     "commitMB": 63.4
+     "wsMB": 17.1,
+     "commitMB": 63.1
     },
     {
-     "id": 56080,
+     "id": 36148,
      "name": "SpudDeckTrial.exe",
      "type": "utility",
-     "wsMB": 5.7,
-     "commitMB": 9.1
+     "wsMB": 5.6,
+     "commitMB": 8.8
     },
     {
-     "id": 31644,
+     "id": 9864,
      "name": "SpudDeckTrial.exe",
      "type": "renderer",
-     "wsMB": 22.4,
-     "commitMB": 30.6
+     "wsMB": 22.8,
+     "commitMB": 31
     }
    ]
   },
   "streaming": {
-   "wsMB": 95.55,
-   "commitMB": 193.2,
-   "wsMaxMB": 101,
+   "wsMB": 97.25,
+   "commitMB": 194.3,
+   "wsMaxMB": 103.1,
    "processes": 4,
    "last": [
     {
-     "id": 1440,
+     "id": 2316,
      "name": "SpudDeckTrial.exe",
      "type": "main",
-     "wsMB": 29.6,
-     "commitMB": 69.5
+     "wsMB": 32.1,
+     "commitMB": 71.8
     },
     {
-     "id": 52708,
+     "id": 21764,
      "name": "SpudDeckTrial.exe",
      "type": "gpu-process",
-     "wsMB": 17.1,
-     "commitMB": 63.3
+     "wsMB": 17,
+     "commitMB": 63.1
     },
     {
-     "id": 56080,
+     "id": 36148,
      "name": "SpudDeckTrial.exe",
      "type": "utility",
-     "wsMB": 5.7,
-     "commitMB": 9
+     "wsMB": 5.6,
+     "commitMB": 8.9
     },
     {
-     "id": 31644,
+     "id": 9864,
      "name": "SpudDeckTrial.exe",
      "type": "renderer",
-     "wsMB": 43.8,
-     "commitMB": 52.4
+     "wsMB": 48.3,
+     "commitMB": 56.5
     }
    ]
   },
   "runStatus": "running"
+ },
+ "edge": {
+  "idle": {
+   "wsMB": 300.8,
+   "commitMB": 522.6,
+   "wsMaxMB": 312,
+   "processes": 13,
+   "last": [
+    {
+     "id": 55700,
+     "name": "node.exe",
+     "type": "main",
+     "wsMB": 25.8,
+     "commitMB": 65.4
+    },
+    {
+     "id": 55416,
+     "name": "msedge.exe",
+     "type": "main",
+     "wsMB": 86.7,
+     "commitMB": 98.1
+    },
+    {
+     "id": 31208,
+     "name": "msedge.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.8,
+     "commitMB": 3.1
+    },
+    {
+     "id": 39680,
+     "name": "msedge.exe",
+     "type": "gpu-process",
+     "wsMB": 45.7,
+     "commitMB": 145.7
+    },
+    {
+     "id": 37636,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 9.4,
+     "commitMB": 14.3
+    },
+    {
+     "id": 44008,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 2.8,
+     "commitMB": 7.2
+    },
+    {
+     "id": 16388,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 32,
+     "commitMB": 41
+    },
+    {
+     "id": 41464,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 16.8,
+     "commitMB": 26.5
+    },
+    {
+     "id": 28880,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 42.9,
+     "commitMB": 57
+    },
+    {
+     "id": 55536,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 7.8,
+     "commitMB": 16
+    },
+    {
+     "id": 34240,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 22.2,
+     "commitMB": 32.2
+    },
+    {
+     "id": 31692,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 3.2,
+     "commitMB": 7.7
+    },
+    {
+     "id": 36664,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 3.6,
+     "commitMB": 8.4
+    }
+   ]
+  },
+  "streaming": {
+   "wsMB": 300.4,
+   "commitMB": 540.9000000000001,
+   "wsMaxMB": 305.6,
+   "processes": 13,
+   "last": [
+    {
+     "id": 55700,
+     "name": "node.exe",
+     "type": "main",
+     "wsMB": 27,
+     "commitMB": 67.3
+    },
+    {
+     "id": 55416,
+     "name": "msedge.exe",
+     "type": "main",
+     "wsMB": 85.9,
+     "commitMB": 97.1
+    },
+    {
+     "id": 31208,
+     "name": "msedge.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.8,
+     "commitMB": 3
+    },
+    {
+     "id": 39680,
+     "name": "msedge.exe",
+     "type": "gpu-process",
+     "wsMB": 46.1,
+     "commitMB": 165
+    },
+    {
+     "id": 37636,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 9.3,
+     "commitMB": 14.2
+    },
+    {
+     "id": 44008,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 2.9,
+     "commitMB": 7.3
+    },
+    {
+     "id": 16388,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 46.6,
+     "commitMB": 56
+    },
+    {
+     "id": 41464,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 16.1,
+     "commitMB": 25.7
+    },
+    {
+     "id": 28880,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 32.8,
+     "commitMB": 46.9
+    },
+    {
+     "id": 55536,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 8.2,
+     "commitMB": 16.3
+    },
+    {
+     "id": 34240,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 22.2,
+     "commitMB": 32.2
+    },
+    {
+     "id": 31692,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 3.3,
+     "commitMB": 7.8
+    },
+    {
+     "id": 36664,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 3.6,
+     "commitMB": 8.4
+    }
+   ]
+  },
+  "runStatus": "running"
+ },
+ "chrome": {
+  "idle": {
+   "wsMB": 171.3,
+   "commitMB": 333.7,
+   "wsMaxMB": 172.6,
+   "processes": 9,
+   "last": [
+    {
+     "id": 49008,
+     "name": "node.exe",
+     "type": "main",
+     "wsMB": 26.1,
+     "commitMB": 65.7
+    },
+    {
+     "id": 33880,
+     "name": "chrome.exe",
+     "type": "main",
+     "wsMB": 46.2,
+     "commitMB": 58.6
+    },
+    {
+     "id": 20552,
+     "name": "chrome.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.5,
+     "commitMB": 2.5
+    },
+    {
+     "id": 55196,
+     "name": "chrome.exe",
+     "type": "gpu-process",
+     "wsMB": 23.2,
+     "commitMB": 98.5
+    },
+    {
+     "id": 12960,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 7.5,
+     "commitMB": 12.9
+    },
+    {
+     "id": 51364,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 2.6,
+     "commitMB": 7.6
+    },
+    {
+     "id": 35596,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 24,
+     "commitMB": 31.5
+    },
+    {
+     "id": 31960,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 30.3,
+     "commitMB": 39
+    },
+    {
+     "id": 42028,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 9,
+     "commitMB": 16.5
+    }
+   ]
+  },
+  "streaming": {
+   "wsMB": 184.55,
+   "commitMB": 346.6,
+   "wsMaxMB": 196.3,
+   "processes": 9,
+   "last": [
+    {
+     "id": 49008,
+     "name": "node.exe",
+     "type": "main",
+     "wsMB": 27,
+     "commitMB": 66.1
+    },
+    {
+     "id": 33880,
+     "name": "chrome.exe",
+     "type": "main",
+     "wsMB": 46.2,
+     "commitMB": 58.5
+    },
+    {
+     "id": 20552,
+     "name": "chrome.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.5,
+     "commitMB": 2.5
+    },
+    {
+     "id": 55196,
+     "name": "chrome.exe",
+     "type": "gpu-process",
+     "wsMB": 23.2,
+     "commitMB": 98.5
+    },
+    {
+     "id": 12960,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 7.4,
+     "commitMB": 12.8
+    },
+    {
+     "id": 51364,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 2.5,
+     "commitMB": 7.5
+    },
+    {
+     "id": 35596,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 24,
+     "commitMB": 31.5
+    },
+    {
+     "id": 31960,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 43.1,
+     "commitMB": 52.3
+    },
+    {
+     "id": 42028,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 9,
+     "commitMB": 16.5
+    }
+   ]
+  },
+  "runStatus": "running"
+ },
+ "edge-blank": {
+  "idle": {
+   "wsMB": 129.9,
+   "commitMB": 257.3,
+   "wsMaxMB": 131.4,
+   "processes": 9,
+   "last": [
+    {
+     "id": 15176,
+     "name": "msedge.exe",
+     "type": "main",
+     "wsMB": 55.2,
+     "commitMB": 64.9
+    },
+    {
+     "id": 44240,
+     "name": "msedge.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.8,
+     "commitMB": 3.1
+    },
+    {
+     "id": 27328,
+     "name": "msedge.exe",
+     "type": "gpu-process",
+     "wsMB": 27.7,
+     "commitMB": 104
+    },
+    {
+     "id": 54520,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 8.2,
+     "commitMB": 13.2
+    },
+    {
+     "id": 16508,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 2.8,
+     "commitMB": 7.1
+    },
+    {
+     "id": 38932,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 10,
+     "commitMB": 18.1
+    },
+    {
+     "id": 41480,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 13.2,
+     "commitMB": 21.8
+    },
+    {
+     "id": 23952,
+     "name": "msedge.exe",
+     "type": "renderer",
+     "wsMB": 7.5,
+     "commitMB": 16.6
+    },
+    {
+     "id": 21676,
+     "name": "msedge.exe",
+     "type": "utility",
+     "wsMB": 3.6,
+     "commitMB": 8.4
+    }
+   ]
+  }
+ },
+ "chrome-blank": {
+  "idle": {
+   "wsMB": 121.8,
+   "commitMB": 243.3,
+   "wsMaxMB": 146.3,
+   "processes": 8,
+   "last": [
+    {
+     "id": 54588,
+     "name": "chrome.exe",
+     "type": "main",
+     "wsMB": 44.7,
+     "commitMB": 56.4
+    },
+    {
+     "id": 48928,
+     "name": "chrome.exe",
+     "type": "crashpad-handler",
+     "wsMB": 1.5,
+     "commitMB": 2.4
+    },
+    {
+     "id": 8392,
+     "name": "chrome.exe",
+     "type": "gpu-process",
+     "wsMB": 23.1,
+     "commitMB": 98.4
+    },
+    {
+     "id": 23328,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 6.7,
+     "commitMB": 12.3
+    },
+    {
+     "id": 27460,
+     "name": "chrome.exe",
+     "type": "utility",
+     "wsMB": 2.6,
+     "commitMB": 7.6
+    },
+    {
+     "id": 16144,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 24.8,
+     "commitMB": 32.2
+    },
+    {
+     "id": 4104,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 11.7,
+     "commitMB": 19.3
+    },
+    {
+     "id": 48780,
+     "name": "chrome.exe",
+     "type": "renderer",
+     "wsMB": 6.4,
+     "commitMB": 14
+    }
+   ]
+  }
  }
 }

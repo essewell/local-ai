@@ -1,5 +1,5 @@
 // Bare Electron window around the unchanged server. Server runs in the main process; renderer is sandboxed.
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, powerMonitor } from 'electron';
 import fs from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -26,7 +26,9 @@ else app.whenReady().then(async () => { // no top-level await: ESM main would bl
   const port = await server.listen(Number(process.env.LOCAL_AI_PORT ?? 0));
   const win = new BrowserWindow({ width: 1280, height: 800, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false } });
-  win.on('close', () => trace('window closed'));
+  // idle seconds near 0 means somebody was at the keyboard or mouse when it closed
+  win.on('close', () => trace('window closed', `focused=${win.isFocused()}`, `inputIdle=${powerMonitor.getSystemIdleTime()}s`));
+  win.on('session-end', () => trace('windows session ending'));
   await win.loadURL(`http://127.0.0.1:${port}/`);
 
   // Only the MSIX trial build ships this file (see ../msix/builder.json).

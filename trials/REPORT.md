@@ -1,56 +1,52 @@
-# Step 1 packaging trials: interim report (parked 2026-12-23, UNFINISHED)
+# Step 1 packaging trials: report (2026-12-23)
 
-Test machine: Windows 11 desktop, 8-core CPU, 32 GB RAM, NVIDIA 12 GB card. A fast desktop is not proof for a laptop.
-Electron 45.8.2 (bundles Node 24.24.0 per releases.electronjs.org), electron-builder 26.18.0. No model was loaded.
+Test machine: Windows 11 desktop, 8-core CPU, 32 GB RAM, NVIDIA 12 GB card. **A fast desktop is not proof for a laptop.**
+Electron 45.8.2, electron-builder 26.18.0. No model was loaded.
 
 ## Trial A: memory
 
-Server unchanged, fake Ollama (endless stream), fake GPU. Figures are MB of private working set / committed private bytes,
-summed over all processes. Judge against private working set (what Task Manager shows).
-
-**Short check run (8 s settle, 1 sample each). Indicative only.** Each run was confirmed streaming in the window.
+Server unchanged, fake Ollama (endless stream), fake GPU. MB of private working set / committed private bytes, summed over
+all processes, median after a 60 s settle (5 idle and 10 streaming samples). Judge against private working set.
 
 | Target | Idle | Streaming | Idle processes |
 |---|---|---|---|
-| Electron, `electron .` | 116 / 269 | 159 / 281 | 4 |
-| Electron, packaged | 106 / 259 | 152 / 284 | 4 |
-| Edge tab + `node server.js` | 476 / 882 | 419 / 698 | 22 |
-| Chrome tab + `node server.js` | 245 / 481 | 288 / 517 | 14 |
-| Edge, blank tab only | 414 / 758 | n/a | 21 |
-| Chrome, blank tab only | 182 / 334 | n/a | 13 |
+| Electron, packaged | 76 / 173 | 97 / 194 | 4 |
+| Electron, `electron .` | 74 / 170 | 97 / 193 | 4 |
+| Edge tab + `node server.js` | 301 / 523 | 300 / 541 | 13 |
+| Chrome tab + `node server.js` | 171 / 334 | 185 / 347 | 9 |
+| Edge, blank tab only | 130 / 257 | n/a | 9 |
+| Chrome, blank tab only | 122 / 243 | n/a | 8 |
 
-Browsers used a fresh temporary profile. A user with a browser already open pays less than the full browser figure.
+Figures move between runs: an earlier run of `electron .` idled at 165, and short runs of the packaged build at about 105.
+All are far under the 400 MB target on this PC. Private working set leaves out shared GPU memory, and a PC with no graphics
+card draws differently. The laptop decides.
 
-**Proper run (60 s settle, median of 5 idle and 10 streaming samples):** only one target finished.
+### "The app stopped answering after sitting idle"
 
-| Target | Idle | Streaming (highest working set) |
-|---|---|---|
-| Electron, `electron .` | 165 / 401 | 197 / 365 (217) |
+- In a soak with logging, two packaged apps both quit at minute 6 with exit code 0. Each log shows `window closed`,
+  `focused=true`, `inputIdle=0s`: the window was closed from the keyboard or mouse. That quits the app, as designed.
+- An earlier soak today quit the same way (exit 0, minute 19) after answering every minute until then; its log was not kept.
+- The two original failures left no trace (no Windows crash record, no script that stopped it). A closed window fits them,
+  but is not proven. Four further full 60 s runs of each Electron target passed.
+- No app fix was needed. The trial now logs why it quits (`spuddeck-trial.log` in its data folder).
 
-**OPEN PROBLEM, investigate first.** The proper run failed twice at the packaged build: the app's server answered at start,
-then refused connections after the idle wait. Cause unknown (crash, exit, window closed, or harness fault; not checked).
-The short run of the same build worked. The laptop zip is this build, so **do not run the laptop test until this is explained.**
+Fixed along the way, both in `measure.ps1`: an app that had closed was reported as **0 MB** (reads as a pass), and the
+"processes" line printed the number of samples.
 
-Caveats: private working set leaves out shared GPU memory; this PC's graphics driver differs from a no-card laptop;
-the fake stream is not a real model's speed.
-
-Verdict so far: dev wrapper idle is well under the 400 MB target on this PC. No verdict for the packaged build or the laptop.
-No fallback (Node single executable) is indicated yet. If it is ever needed, note the browser rows above: a browser tab is not automatically lighter.
+`node trials/memory/verify-measure.mjs` runs `Measure-memory.cmd` from the zip with its message boxes, including the
+app-closed case. `Get-model.cmd` is in the zip but was not run (it downloads 4.3 GB; the tag exists in Ollama's registry).
 
 ## Trial B: can a Store (MSIX) app get the user Ollama?
 
-### Proven by running (unpackaged, this PC)
-- Developer Mode is **off** (no values under `HKLM\...\AppModelUnlock`). Nothing was changed.
-- `https://ollama.com/download/OllamaSetup.exe` downloaded: 2,108,669,680 bytes in 19 s.
-- `node trials/msix/test.mjs`: official installer accepted (Valid, `Ollama Inc.`); unsigned file, one-byte-altered copy
-  (HashMismatch) and `node.exe` (valid, other publisher) rejected.
-- An unsigned `.appx` of the wrapper builds. electron-builder's bundled `makeappx` does not start here (side-by-side error);
-  the already-installed Windows SDK one works via `ELECTRON_BUILDER_WINDOWS_KITS_PATH`.
+**Not answered yet.** Everything below ran unpackaged; the question is about the packaged app.
 
-### Not run
-- The installer was never opened, so the three launch methods (`explorer`, `powershell`, `direct`), the package-identity
-  check and the 127.0.0.1 check after launch are written but **untested**.
-- Nothing was run packaged. The MSIX was not installed.
+### Proven by running (unpackaged, this PC)
+- The official installer downloads (2,108,669,680 bytes) and passes the signature check. An unsigned file, a copy with one
+  byte changed and a validly signed file from another publisher are all rejected.
+- It opens to its first screen via `explorer` and via `powershell`, with no package identity; closed with Cancel/Exit both
+  times. The installed Ollama was not changed. `direct` was not run.
+- With an Ollama server running, the app's check reaches 127.0.0.1:11434.
+- The `.appx` builds (needs the Windows SDK's `makeappx`, see below). It was not installed.
 
 ### From Microsoft docs (read, not proven)
 - **Virtualization** ([behind the scenes](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes)):
@@ -77,16 +73,9 @@ No fallback (Node single executable) is indicated yet. If it is ever needed, not
 Recommendation so far: plausible but unproven. Disclose Ollama at the top of the listing, download only on a click, verify the
 signature, launch outside the package. Certification is the only real answer on policy.
 
-## To resume
-1. Explain the packaged-app exit (run `node trials/memory/harness.mjs electron-packaged`; watch the window and exit code).
-2. Full memory run: `node trials/memory/harness.mjs` (about 10 minutes, leave the PC alone, no builds alongside).
-3. Rebuild the zip (`npm run dist` in `trials/memory`): **the current zip predates `Get-model.cmd`**, which the test sheet uses.
-4. Verify `Measure-memory.cmd` end to end with its message boxes (only its `-Once` sampling has been run).
-5. Unpackaged launch test: `node trials/msix/get-ollama.mjs explorer` (then `powershell`); close the installer on its first
-   screen, do not click Install. The downloaded installer is in `%TEMP%\spud-trial-dl`; set `SPUD_DOWNLOAD_DIR` to it,
-   or delete the folder (2 GB) to reclaim space.
+## Rebuild
 
-Rebuild the MSIX (from `trials/memory`, PowerShell):
+In `trials/memory`: `npm install`, `node node_modules/electron/install.js`, `npm run dist`. For the MSIX (PowerShell):
 
 ```powershell
 $env:ELECTRON_BUILDER_WINDOWS_KITS_PATH = 'C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64'
