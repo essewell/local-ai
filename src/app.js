@@ -38,7 +38,7 @@ export function createApp(overrides = {}) {
     let version = null;
     try { version = (await ollama.version()).version; } catch { /* reported as ollama.ok=false */ }
     return { ollama: { ok: version != null, version, url: ollama.baseUrl }, gpu: gpu.state, queue: queue.snapshot(),
-      config: { ctxChoices: config.ctxChoices, tools: TOOL_NAMES, cellMiB: config.vramCellMiB, safetyMarginMiB: config.safetyMarginMiB,
+      desktop: !!overrides.desktop, config: { ctxChoices: config.ctxChoices, tools: TOOL_NAMES, cellMiB: config.vramCellMiB, safetyMarginMiB: config.safetyMarginMiB,
         benchMaxCells: config.benchMaxCells, benchCtxSizes: config.benchCtxSizes, maxFileBytes: config.maxFileBytes,
         maxListEntries: config.maxListEntries, historyLimit: config.historyLimit,
         charsPerTokenEstimate: config.charsPerTokenEstimate, defaultNumPredict: config.defaultNumPredict, tokenEstimateDebounceMs: config.tokenEstimateDebounceMs } };
@@ -86,7 +86,7 @@ export function createApp(overrides = {}) {
   return {
     ...services,
     async listen(port = config.port) {
-      server = http.createServer(createHandler({ router: r, getPort: () => server.address().port }));
+      server = http.createServer(createHandler({ router: r, getPort: () => server.address().port, secret: overrides.secret }));
       await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, config.host, resolve); });
       gpu.start();
       // Seed the starting lineup once Ollama answers; a down Ollama just means an empty roster for now.

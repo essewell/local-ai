@@ -37,7 +37,7 @@ async function readJson(req) {
   try { return JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { throw Err.invalid('Body must be JSON.'); }
 }
 
-export function createHandler({ router, publicDir = config.publicDir, getPort }) {
+export function createHandler({ router, publicDir = config.publicDir, getPort, secret = null }) {
   const handle = async (req, res) => {
     const port = getPort();
     const url = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -49,6 +49,8 @@ export function createHandler({ router, publicDir = config.publicDir, getPort })
     if (url.pathname.startsWith('/api/')) {
       const send = (status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
       try {
+        // The desktop app hands its window a per-launch cookie; other programs on this PC don't have it.
+        if (secret && !(req.headers.cookie ?? '').split(/;\s*/).includes(`spuddeck=${secret}`)) throw new LabError('BAD_ORIGIN', 'Only the SpudDeck window can use this.', 403);
         // Browsers label cross-site requests; refusing them stops drive-by GET floods and old no-Origin POSTs alike.
         const site = req.headers['sec-fetch-site'];
         if (site && site !== 'same-origin' && site !== 'none') throw new LabError('BAD_ORIGIN', 'Cross-origin request refused.', 403);

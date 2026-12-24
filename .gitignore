@@ -5,3 +5,4 @@ workspace/
 .impeccable/review/*.tmp
 *.log
 .impeccable/review/
+desktop/dist/

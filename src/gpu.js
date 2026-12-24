@@ -16,7 +16,7 @@ export function queryNvidiaSmi() {
       (err, stdout) => {
         if (err) return resolve({ ok: false, error: `nvidia-smi unavailable: ${err.message.split('\n')[0]}` });
         const [name, total, used, util, temp] = stdout.trim().split('\n')[0].split(',').map((s) => s.trim());
-        resolve({ ok: true, name, totalMiB: Number(total), usedMiB: Number(used), utilPct: Number(util), tempC: Number(temp) });
+        resolve({ ok: true, name, totalMiB: Number(total), usedMiB: Number(used), utilPct: Number(util), tempC: Math.round(Number(temp)) });
       });
   });
 }
