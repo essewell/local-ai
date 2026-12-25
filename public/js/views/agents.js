@@ -57,7 +57,7 @@ function Roster({ agents, error, onRetry, selectedId, draft, loadedNames, onSele
   return html`<section class="panel roster" aria-labelledby="roster-h" aria-busy=${agents ? 'false' : 'true'}>
     <div class="panel-head roster-head">
       <h1 id="roster-h">Your deck</h1>
-      <span class="sub">${n ? `${n} ${n === 1 ? 'card' : 'cards'} · cost in GB of VRAM · ~ means estimated` : ''}</span>
+      <span class="sub">${n ? `${n} ${n === 1 ? 'card' : 'cards'} · cost in GB of memory · ~ means estimated` : ''}</span>
       <${Button} icon="plus" onClick=${onNew} disabled=${drafting}>New agent</${Button}>
     </div>
     ${error ? html`<${ErrorCard} error=${error} onRetry=${onRetry} />` : null}
@@ -73,7 +73,7 @@ function Roster({ agents, error, onRetry, selectedId, draft, loadedNames, onSele
       </ul>`}
     ${agents && !n && !error ? html`<div class="hand-empty roster-empty">
       <h3>An empty deck</h3>
-      <p class="note">Every agent is a card: a personality, a model and a context size, priced in VRAM before you keep it.
+      <p class="note">Every agent is a card: a personality, a model and a context size, priced in memory before you keep it.
         Fill in the draft beside this to deal your first one.</p>
     </div>` : null}
   </section>`;
@@ -112,8 +112,8 @@ function ModelField({ draft, set, models, error, modelsErr, onRetry, meta, chat 
     </div>
     ${modelsErr ? html`<${ErrorCard} error=${modelsErr} compact onRetry=${onRetry} />` : null}
     ${missing && !modelsErr ? html`<${ErrorCard} compact error=${{ code: 'MODEL_MISSING', detail: { model: draft.model },
-      message: `${draft.model} isn't installed, so this card can't be cast. Pull it, or pick another model above.` }} />` : null}
-    ${models && !chat.length && !modelsErr ? html`<p class="field-hint">Pull a chat model first, for example <code>ollama pull qwen3:8b</code>, then come back.</p>` : null}
+      message: `${draft.model} isn't installed, so this card can't be cast. Get it on the setup page, or pick another model above.` }} />` : null}
+    ${models && !chat.length && !modelsErr ? html`<p class="field-hint">There is no model to chat with yet. <a href="/setup">Get a model</a>, then come back.</p>` : null}
   </${Field}>`;
 }
 
@@ -235,7 +235,7 @@ function Editor({ draft, set, isNew, saved, dirty, models, modelsErr, onRetryMod
             : html`<p class="field-hint">${draft.model ? 'Reading the sizes…' : 'Pick a model to see the sizes and what each costs.'}</p>`}
           <p class="field-hint" id="agent-ctx-hint">${meta?.contextMax && draft.num_ctx > meta.contextMax
             ? html`<span class="warn-text">${ctxK(draft.num_ctx)} is past ${meta.name}'s ${ctxK(meta.contextMax)} limit, so Ollama will cut it down.</span>`
-            : 'How much conversation it can hold. Bigger costs more VRAM.'}</p>
+            : 'How much conversation it can hold. Bigger costs more memory.'}</p>
         </div>
         <${ToolsField} draft=${draft} set=${set} tools=${status?.config?.tools ?? []} hasTools=${hasTools} meta=${meta} error=${err('tools')} />
         <${TempField} draft=${draft} set=${set} error=${err('temperature')} />

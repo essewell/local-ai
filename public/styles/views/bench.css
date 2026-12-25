@@ -69,7 +69,6 @@
 .bs-ghost { height: 2.9rem; border-radius: var(--r-btn); border: 1px dashed var(--line2); animation: pulse 1.8s ease-in-out infinite; }
 .bs-empty { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--line2); border-radius: var(--r-btn); }
 .bs-empty p { font-size: var(--t-md); color: var(--mute); }
-.bs-empty .cmd { margin-top: 0; }
 .bs-embed { font-size: var(--t-sm); }
 .bs-embed code { color: var(--bone); overflow-wrap: anywhere; }
 

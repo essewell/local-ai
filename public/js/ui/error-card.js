@@ -7,7 +7,7 @@ const TITLES = {
   OLLAMA_DOWN: "Ollama isn't answering",
   WOULD_SPILL: "Overcast: this won't fit",
   MODEL_MISSING: 'Model not installed',
-  OUT_OF_MEMORY: 'Out of VRAM',
+  OUT_OF_MEMORY: 'Out of memory',
   STREAM_CUT: 'Stream cut off',
   BAD_TOOL_CALLS: 'Fumbled the tools',
   GPU_PAUSED: 'The GPU is freed',

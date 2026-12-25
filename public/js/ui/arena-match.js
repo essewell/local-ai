@@ -136,7 +136,7 @@ function Seat({ side, run, agent, events, status, otherStatus, paused, winner, r
   const waitingOnA = side === 'b' && status === 'queued' && otherActive;
   const result = winner === 'tie' ? 'is-tie' : winner === side ? 'is-winner' : winner ? 'is-loser' : '';
   const streamRun = run ? { ...run, prompt: '' } : null; // the task is in the match header, not repeated per seat
-  const phaseText = { fit: 'Checking it fits…', loading: 'Loading the model into VRAM…', swapping: `Swapping ${side === 'b' ? "A's" : 'the last'} model out…` }[status];
+  const phaseText = { fit: 'Checking it fits…', loading: 'Loading the model into memory…', swapping: `Swapping ${side === 'b' ? "A's" : 'the last'} model out…` }[status];
 
   return html`<section class=${`seat seat-${side} ${result}${reveal && winner ? ' is-reveal' : ''}`} aria-labelledby=${`seat-${side}-h`}>
     <header class="seat-head">

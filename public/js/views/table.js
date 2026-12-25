@@ -147,7 +147,7 @@ function Facts({ run, agent, dg, status, plan }) {
     <dl>
       ${plan ? html`<${Fact} k="Next cast">
         <span class="v v-plan"><code>${plan.model}</code></span>
-        <span class="fact-sub">${ctxK(plan.num_ctx)} ctx${plan.fit ? ` · ${costText(plan.fit)} of VRAM${plan.fit.fits === false ? `, ${gb(plan.fit.spillMiB)} GB spills` : ''}` : ''}</span>
+        <span class="fact-sub">${ctxK(plan.num_ctx)} ctx${plan.fit ? ` · ${costText(plan.fit)} of memory${plan.fit.fits === false ? `, ${gb(plan.fit.spillMiB)} GB spills` : ''}` : ''}</span>
       </${Fact}>` : null}
       <${Fact} k="Chat memory used">
         <span class="v">${ctxUsed != null ? `${live && !dg.done ? '~' : ''}${fmt.format(ctxUsed)}` : '—'} <small>/ ${numCtx ? fmt.format(numCtx) : '—'}</small></span>
