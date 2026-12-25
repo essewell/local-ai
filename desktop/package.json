@@ -1,0 +1,62 @@
+{
+  "name": "spuddeck-desktop",
+  "productName": "SpudDeck",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Chat with AI that runs on your own computer.",
+  "author": "SpudDeck",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "shot": "node shot.mjs",
+    "icon": "electron make-icon.mjs",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "io.github.essewell.spuddeck",
+    "productName": "SpudDeck",
+    "files": [
+      "main.mjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../src",
+        "to": "srv/src"
+      },
+      {
+        "from": "../public",
+        "to": "srv/public"
+      },
+      {
+        "from": "../package.json",
+        "to": "srv/package.json"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "SpudDeck-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
