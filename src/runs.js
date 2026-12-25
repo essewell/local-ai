@@ -21,7 +21,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
   }
 
   // Shared by runs, arena and experiments: one queued GPU job that runs one agent turn and records it.
-  function queueTurn({ runId, agent, memories = [], messages, numPredict, allowSpill = false, label, kind = 'run', think }) {
+  function queueTurn({ runId, agent, memories = [], messages, numPredict, allowSpill = false, label, kind = 'run', think, format }) {
     const rec = createRecorder({ db, bus, runId });
     let toolNames = JSON.parse(agent.tools || '[]');
     let output = '';
@@ -45,7 +45,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
         rec.text = (k, s) => { if (k === 'token') output += s; origText(k, s); };
         const res = await runChat({
           ollama, model: agent.model, numCtx: agent.num_ctx, messages, toolNames, numPredict,
-          temperature: agent.temperature ?? undefined, think, signal, rec,
+          temperature: agent.temperature ?? undefined, think, format, signal, rec,
           toolRunner: createToolRunner({ sandbox, runId }),
         });
         const t = res.totals;

@@ -63,6 +63,7 @@ export const config = {
   benchCtxSizes: [4096, 8192, 16384, 32768],
   benchPrompt: 'Write a vivid 120-word scene of a Zamboni resurfacing an empty arena at midnight.',
   benchNumPredict: 160,
+  benchReplies: 3,
   benchWarmupPredict: 4,
   benchMaxCells: 24,
   benchListLimit: 500,

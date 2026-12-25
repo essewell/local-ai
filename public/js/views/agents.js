@@ -26,6 +26,8 @@ const TOOL_HELP = {
   write_file: 'Create or overwrite a file. You can undo it.',
   append_file: 'Add to the end of a file',
   roll_dice: 'Roll real dice, up to 20 at a time',
+  calculate: 'Do sums exactly',
+  what_time: "Check today's date and time",
 };
 
 const newSeed = () => crypto.randomUUID().replaceAll('-', '').slice(0, SEED_LEN);

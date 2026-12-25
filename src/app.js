@@ -104,6 +104,11 @@ export function createApp(overrides = {}) {
   r.get('/api/file', ({ query }) => ({ path: query.path, content: sandbox.read(need(query.path, 'path')) }));
   r.get('/api/file/history', ({ query }) => sandbox.history(query.path));
   r.get('/api/file/version', ({ query }) => sandbox.version(need(query.id, 'id')));
+  // A person putting their own text file in the folder, so a card can read it. Versioned like any other write.
+  r.post('/api/file/add', ({ body }) => {
+    const { path: file, op } = sandbox.write(need(body.name, 'name'), body.content);
+    return { path: file, op };
+  });
   r.post('/api/file/undo', ({ query }) => sandbox.undo(need(query.id, 'id')));
 
   let server;

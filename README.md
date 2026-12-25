@@ -20,6 +20,8 @@ The model is a 4 to 7 GB download, and Ollama about 2 GB more if you don't have 
 
 ## What's in it
 
+Eight cards are dealt to start: a critic, a poet, a teacher, a quiz host, a file reader and more. Make your own too.
+
 | View | What it does |
 |---|---|
 | **Table** | Pick a card, type, and watch the answer appear. Reply to keep talking, and tell it what to remember about you. |
@@ -28,7 +30,7 @@ The model is a 4 to 7 GB download, and Ollama about 2 GB more if you don't have 
 | **Arena** | Give two cards the same task and vote for the better answer. |
 | **Experiments** | Let cards debate, play tic-tac-toe or write a story together. |
 | **Bench** | Measure how much memory and speed each model takes on your computer. |
-| **Sandbox** | The one folder cards can read and write, with history and undo. |
+| **Sandbox** | The one folder cards can read and write, with history and undo. Add your own text files for The Archivist to read. |
 | **Replays** | Watch earlier answers again. |
 
 **Free the GPU**, top right, stops everything and unloads the models, for when you want your graphics card back.

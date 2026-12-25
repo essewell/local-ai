@@ -52,7 +52,7 @@ test('a fresh install: download with progress, then deal cards on that model', a
     const speed = (await t.post('/api/setup/speed', { model: 'gemma4:e2b-it-qat' })).json;
     assert.ok(speed.tokPerS > 0);
 
-    assert.equal((await t.post('/api/setup/finish', { model: 'gemma4:e2b-it-qat' })).json.dealt, 5);
+    assert.equal((await t.post('/api/setup/finish', { model: 'gemma4:e2b-it-qat' })).json.dealt, 8);
     const cards = (await t.get('/api/agents')).json;
     assert.ok(cards.every((c) => c.model === 'gemma4:e2b-it-qat'));
     assert.equal((await t.get('/api/setup')).json.needed, false);

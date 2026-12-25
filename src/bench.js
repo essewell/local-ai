@@ -32,9 +32,17 @@ export function createBench({ db, bus, queue, ollama, models }) {
           // Warm-up: after a cold load the first eval pages weights in and reads ~10x slow (measured 7 tok/s vs 45).
           for await (const _ of ollama.chat({ model, numCtx, numPredict: config.benchWarmupPredict, signal, think: false,
             messages: [{ role: 'user', content: 'Say ok.' }] })) { /* drain */ }
-          let last = null;
-          for await (const c of ollama.chat({ model, numCtx, numPredict: config.benchNumPredict, signal, think: false,
-            messages: [{ role: 'user', content: config.benchPrompt }] })) if (c.done) last = c;
+          // One reply's speed swings by a third or more with whatever else the machine is doing, so take three and keep
+          // the middle one. Prompt speed comes from the first: after that Ollama reuses its prompt cache.
+          const replies = [];
+          for (let i = 0; i < config.benchReplies; i++) {
+            let done = null;
+            for await (const c of ollama.chat({ model, numCtx, numPredict: config.benchNumPredict, signal, think: false,
+              messages: [{ role: 'user', content: config.benchPrompt }] })) if (c.done) done = c;
+            replies.push(done);
+          }
+          const first = replies[0];
+          const speeds = replies.filter((r) => r?.eval_duration).map((r) => r.eval_count / (r.eval_duration / 1e9)).sort((x, y) => x - y);
           const ps = (await ollama.ps()).find((m) => m.name === model);
           const row = {
             id: newId(), batch_id: batchId, model, num_ctx: numCtx,
@@ -42,8 +50,8 @@ export function createBench({ db, bus, queue, ollama, models }) {
             size_mib: ps ? Math.round(ps.size / MIB_BYTES) : null,
             spill_mib: ps ? Math.max(0, Math.round((ps.size - ps.size_vram) / MIB_BYTES)) : load?.spillMiB ?? null,
             load_ms: load?.warm ? null : load?.loadMs ?? null,
-            prompt_tps: last?.prompt_eval_duration ? last.prompt_eval_count / (last.prompt_eval_duration / 1e9) : null,
-            gen_tps: last?.eval_duration ? last.eval_count / (last.eval_duration / 1e9) : null,
+            prompt_tps: first?.prompt_eval_duration ? first.prompt_eval_count / (first.prompt_eval_duration / 1e9) : null,
+            gen_tps: speeds.length ? speeds[Math.floor(speeds.length / 2)] : null,
           };
           insert(row);
           return row;

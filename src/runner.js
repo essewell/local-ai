@@ -39,7 +39,7 @@ const ctxUsed = (c) => (c?.prompt_eval_count ?? 0) + (c?.eval_count ?? 0);
  * Runs one agent turn (possibly several model rounds when it calls tools). Returns the final text and stats.
  * Throws LabError; partial output is still reported through rec events before the throw.
  */
-export async function runChat({ ollama, model, numCtx, messages, toolNames = [], toolRunner, numPredict, temperature, think, signal, rec }) {
+export async function runChat({ ollama, model, numCtx, messages, toolNames = [], toolRunner, numPredict, temperature, think, format, signal, rec }) {
   const tools = toolSchemas(toolNames);
   const convo = [...messages];
   let finalText = '';
@@ -53,7 +53,7 @@ export async function runChat({ ollama, model, numCtx, messages, toolNames = [],
     let content = '', thinking = '', calls = [], last = null;
     let firstAt = 0, chunks = 0, lastStatAt = 0;
     try {
-      for await (const c of ollama.chat({ model, numCtx, messages: convo, tools, numPredict: Math.max(1, budget - totals.tokensOut), temperature, think, signal })) {
+      for await (const c of ollama.chat({ model, numCtx, messages: convo, tools, numPredict: Math.max(1, budget - totals.tokensOut), temperature, think, format, signal })) {
         const m = c.message ?? {};
         if (m.thinking) { thinking += m.thinking; rec.text('thinking', m.thinking); }
         if (m.content) { content += m.content; rec.text('token', m.content); }
