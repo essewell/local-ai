@@ -8,7 +8,10 @@ import { startFakeOllama, DEMO_MODELS } from '../test/fake-ollama.js';
 const port = Number(process.env.SPUDDECK_PORT ?? 4871);
 const dir = process.env.SPUDDECK_DATA_DIR ?? path.join(os.tmpdir(), 'spuddeck-demo');
 fs.mkdirSync(dir, { recursive: true });
-const fake = await startFakeOllama({ models: { ...DEMO_MODELS, 'fake:oom': { size: 4 * 1024 ** 3, behavior: 'oom' } }, tokenMs: Number(process.env.FAKE_TOKEN_MS ?? 45) });
+// FAKE_BLANK=1 shows a computer with no models yet, for working on the first-run setup.
+const catalog = process.env.FAKE_BLANK ? {} : { ...DEMO_MODELS, 'fake:oom': { size: 4 * 1024 ** 3, behavior: 'oom' } };
+const fake = await startFakeOllama({ models: { ...catalog }, tokenMs: Number(process.env.FAKE_TOKEN_MS ?? 45) });
+fake.knobs.pullStepMs = 1500;
 
 process.env.SPUDDECK_DATA_DIR = dir;
 process.env.SPUDDECK_WORKSPACE = path.join(dir, 'workspace');

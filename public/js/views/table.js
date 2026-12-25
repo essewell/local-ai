@@ -300,7 +300,7 @@ function Hand({ agents, error, selectedId, onSelect, loadedNames, ollamaDown }) 
   return html`<section class="hand" aria-labelledby="hand-h" aria-busy=${agents ? 'false' : 'true'}>
     <div class="hand-head">
       <h2 id="hand-h">Your hand</h2>
-      <span class="sub">${n ? `${n} ${n === 1 ? 'agent' : 'agents'} · cost in GB of VRAM · ~ means estimated` : ''}</span>
+      <span class="sub">${n ? `${n} ${n === 1 ? 'agent' : 'agents'} · cost in GB of memory · ~ means estimated` : ''}</span>
       <${Button} size="sm" icon="plus" href="/agents">New agent</${Button}>
     </div>
     ${!agents && !error ? html`<ul class="cards">${[0, 1, 2, 3, 4].map(() => html`<li class="card card-ghost" aria-hidden="true"></li>`)}</ul>`
@@ -311,9 +311,9 @@ function Hand({ agents, error, selectedId, onSelect, loadedNames, ollamaDown }) 
       : html`<div class="hand-empty">
         <h3>${ollamaDown ? "The deck's still in the box" : 'No cards yet'}</h3>
         <p class="note">${error ? error.message : ollamaDown
-          ? "Ollama isn't answering, so there are no models to deal from. Start it and the starter hand appears."
-          : 'Install a chat model (for example ollama pull qwen3:8b) or make your first agent.'}</p>
-        <${Button} size="sm" icon="plus" href="/agents">Make an agent</${Button}>
+          ? "Ollama isn't running, so there are no models to deal from."
+          : 'Set up a model and your starting cards are dealt, or make your own.'}</p>
+        <div class="row"><${Button} size="sm" href="/setup">Open setup</${Button}><${Button} size="sm" icon="plus" href="/agents">Make an agent</${Button}></div>
       </div>`}
   </section>`;
 }
@@ -397,7 +397,7 @@ export default function Table() {
     try {
       if (!allowSpill) {
         const fit = await checkFit(agent.model, agent.num_ctx);
-        if (fit.fits === false) { setOvercast({ fit, agent, prompt }); return; }
+        if (fit.fits === false && !fit.soft) { setOvercast({ fit, agent, prompt }); return; }
       }
       const { runId } = await api.post('/api/runs', { agentId: agent.id, prompt, allowSpill });
       play('cast');
@@ -426,7 +426,7 @@ export default function Table() {
   };
 
   const header = shownAgent ?? (run ? { name: run.label ?? run.model, model: run.model, num_ctx: run.num_ctx, avatar_seed: run.id } : null);
-  const phaseText = { queued: 'On deck, waiting for the GPU…', fit: 'Checking it fits…', loading: 'Loading the model into VRAM…', swapping: 'Swapping the last model out…' }[status];
+  const phaseText = { queued: 'On deck, waiting for the GPU…', fit: 'Checking it fits…', loading: 'Loading the model…', swapping: 'Swapping the last model out…' }[status];
 
   return html`<div class="table-grid">
     <section class="panel run" aria-labelledby="run-h">
@@ -451,7 +451,7 @@ export default function Table() {
             : liveRun.error ? html`<${ErrorCard} error=${liveRun.error} onRetry=${() => location.reload()} />`
             : html`<div class="first-cast">
                 <h2>Nothing cast yet</h2>
-                <p>Pick a card from your hand, give it a job, and watch it run on your own GPU.</p>
+                <p>Pick a card from your hand, give it a job, and watch it run on your own computer.</p>
                 ${selected ? html`<button type="button" class="suggest" onClick=${() => { setText(suggestFor(selected)); document.getElementById('prompt')?.focus(); }}>
                   <span>Try with ${selected.name}</span><q>${suggestFor(selected)}</q></button>` : null}
               </div>`}

@@ -12,8 +12,8 @@ export class LabError extends Error {
 }
 
 export const Err = {
-  ollamaDown: (url) => new LabError('OLLAMA_DOWN', `Ollama isn't answering at ${url}. Start it (run "ollama serve" or open the Ollama app), then retry.`, 503),
-  modelMissing: (model) => new LabError('MODEL_MISSING', `Model "${model}" isn't installed. Pull it with "ollama pull ${model}" or pick another model.`, 404, { model }),
+  ollamaDown: (url) => new LabError('OLLAMA_DOWN', `Ollama isn't answering at ${url}. Open the Ollama app, then try again.`, 503),
+  modelMissing: (model) => new LabError('MODEL_MISSING', `Model "${model}" isn't installed. Download it from setup, or pick another model.`, 404, { model }),
   outOfMemory: (msg) => new LabError('OUT_OF_MEMORY', `The GPU ran out of memory: ${msg}. Lower the context size, free the GPU, or pick a smaller model.`, 507),
   streamCut: (why) => new LabError('STREAM_CUT', `The model stream stopped before finishing (${why}). Partial output was kept.`, 502),
   noTools: (model) => new LabError('MODEL_NO_TOOLS', `Model "${model}" can't call tools. Pick a model with tool support or turn this agent's tools off.`, 422, { model }),

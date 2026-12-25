@@ -52,6 +52,27 @@ export function createOllama(baseUrl = config.ollamaUrl) {
       return res.json();
     },
 
+    // Yields Ollama's download progress lines. Cancelled pulls resume where they left off next time.
+    async *pull(model, signal) {
+      const res = await request('/api/pull', { method: 'POST', body: { model, stream: true }, signal });
+      const decoder = new TextDecoder();
+      let buf = '', ok = false;
+      for await (const part of res.body) {
+        buf += decoder.decode(part, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const chunk = parseLine(line);
+          if (chunk.error) throw new LabError('OLLAMA_ERROR', /newer version/i.test(chunk.error) ? 'Your Ollama is too old for this model. Update Ollama, then try again.' : `The download failed: ${chunk.error}`, 502);
+          if (chunk.status === 'success') ok = true;
+          yield chunk;
+        }
+      }
+      if (!ok) throw Err.streamCut('the download stopped before it finished');
+    },
+
     async unload(model) {
       const res = await request('/api/generate', { method: 'POST', timeoutMs: config.ollamaUnloadTimeoutMs, body: { model, keep_alive: 0 } });
       return res.json();

@@ -14,6 +14,7 @@ import { createRuns } from './runs.js';
 import { createArena } from './arena.js';
 import { createExperiments } from './experiments.js';
 import { createBench } from './bench.js';
+import { createSetup } from './setup.js';
 import { createRouter, createHandler, sseRoute } from './http.js';
 import { TOOL_NAMES } from './tools.js';
 
@@ -30,6 +31,7 @@ export function createApp(overrides = {}) {
   const arena = createArena({ db, bus, runs, agents, queue });
   const experiments = createExperiments({ db, bus, runs, agents, queue, sandbox });
   const bench = createBench({ db, bus, queue, ollama, models, gpu });
+  const setup = createSetup({ db, bus, ollama, gpu, agents, queue, ...overrides.setup });
 
   const r = createRouter();
   const need = (v, name) => { if (v === undefined || v === null || v === '') throw Err.invalid(`${name} is required.`); return v; };
@@ -44,6 +46,13 @@ export function createApp(overrides = {}) {
         charsPerTokenEstimate: config.charsPerTokenEstimate, defaultNumPredict: config.defaultNumPredict, tokenEstimateDebounceMs: config.tokenEstimateDebounceMs } };
   });
   r.get('/api/events', sseRoute(bus, () => ({ gpu: gpu.state, queue: queue.snapshot() })));
+
+  r.get('/api/setup', () => setup.status());
+  r.post('/api/setup/ollama', () => setup.getOllama());
+  r.post('/api/setup/pull', ({ body }) => setup.pull(need(body.model, 'model')));
+  r.post('/api/setup/cancel', () => setup.cancel());
+  r.post('/api/setup/speed', ({ body }) => setup.speed(need(body.model, 'model')));
+  r.post('/api/setup/finish', ({ body }) => setup.finish(body.model || undefined));
 
   r.get('/api/models', () => models.list());
   r.post('/api/models/fit', ({ body }) => models.fit(need(body.model, 'model'), clampCtx(body.numCtx)));
@@ -82,15 +91,13 @@ export function createApp(overrides = {}) {
   r.post('/api/file/undo', ({ query }) => sandbox.undo(need(query.id, 'id')));
 
   let server;
-  const services = { db, bus, ollama, gpu, models, queue, sandbox, agents, runs, arena, experiments, bench };
+  const services = { db, bus, ollama, gpu, models, queue, sandbox, agents, runs, arena, experiments, bench, setup };
   return {
     ...services,
     async listen(port = config.port) {
       server = http.createServer(createHandler({ router: r, getPort: () => server.address().port, secret: overrides.secret }));
       await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, config.host, resolve); });
       gpu.start();
-      // Seed the starting lineup once Ollama answers; a down Ollama just means an empty roster for now.
-      models.list().then((m) => agents.seed(m)).catch(() => {});
       return server.address().port;
     },
     async close() {

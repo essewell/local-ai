@@ -65,12 +65,12 @@ describe('runs against the fake Ollama', () => {
     assert.match(run.output, /will be cut/);
   });
 
-  test('a missing model fails with MODEL_MISSING and a pull hint', async () => {
+  test('a missing model fails with MODEL_MISSING and says what to do', async () => {
     const a = await makeAgent(t, 'nope:404');
     const { json } = await t.post('/api/runs', { agentId: a.id, prompt: 'go' });
     const { run } = await finishedRun(t, json.runId);
     assert.equal(run.error_code, 'MODEL_MISSING');
-    assert.match(run.error_message, /ollama pull nope:404/);
+    assert.match(run.error_message, /nope:404" isn't installed/);
   });
 
   test('a model that would spill is refused unless allowed, and the fit says why', async () => {
@@ -127,7 +127,7 @@ describe('Ollama down', () => {
       assert.equal(st.json.ollama.ok, false);
       const { run } = await finishedRun(t, (await t.post('/api/runs', { agentId: a.id, prompt: 'go' })).json.runId);
       assert.equal(run.error_code, 'OLLAMA_DOWN');
-      assert.match(run.error_message, /ollama serve/);
+      assert.match(run.error_message, /Open the Ollama app/);
     } finally { t.fake.setDown(false); await t.close(); }
   });
 });

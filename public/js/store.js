@@ -103,7 +103,7 @@ const refreshFits = () => Object.keys(state.fits).forEach((k) => {
 });
 
 // ---- the SSE connection ----
-const SSE_TYPES = ['gpu', 'queue', 'run', 'runs', 'file', 'warning', 'arena', 'experiment', 'bench'];
+const SSE_TYPES = ['gpu', 'queue', 'run', 'runs', 'file', 'warning', 'arena', 'experiment', 'bench', 'setup'];
 let es = null;
 let retry = 0;
 let loadedKey = '';

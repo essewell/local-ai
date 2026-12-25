@@ -17,6 +17,7 @@ import Experiments from './views/experiments.js';
 import Bench from './views/bench.js';
 import Sandbox from './views/sandbox.js';
 import Replays from './views/replays.js';
+import Setup from './views/setup.js';
 
 export const ROUTES = [
   { path: '/', label: 'Table', View: Table },
@@ -27,7 +28,8 @@ export const ROUTES = [
   { path: '/sandbox', label: 'Sandbox', View: Sandbox },
   { path: '/replays', label: 'Replays', View: Replays },
 ];
-const routeFor = (path) => ROUTES.find((r) => r.path === path) ?? (path === '/table' ? ROUTES[0] : null);
+const SETUP = { path: '/setup', label: 'Setup', View: Setup };
+const routeFor = (path) => (path === SETUP.path ? SETUP : ROUTES.find((r) => r.path === path) ?? (path === '/table' ? ROUTES[0] : null));
 
 function Logo() {
   return html`<a class="logo" href="/" aria-label="SpudDeck, back to the table">
@@ -56,15 +58,16 @@ function LiveModel() {
 }
 
 function GpuButton() {
+  const ram = useStore((s) => s.gpu?.budget?.kind === 'ram');
   const paused = useStore((s) => s.queue?.paused);
   const [busy, setBusy] = useState(false);
   const run = async (fn) => { setBusy(true); await fn(); setBusy(false); };
   if (paused) {
     return html`<${Button} variant="gold-outline" icon="resume" busy=${busy} disabled=${busy} onClick=${() => run(resumeQueue)}>
-      GPU freed — Resume queue</${Button}>`;
+      ${ram ? 'Memory freed' : 'GPU freed'} — Resume queue</${Button}>`;
   }
   return html`<${Button} variant="gold" icon="free" busy=${busy} disabled=${busy} onClick=${() => run(freeGpu)}>
-    ${busy ? 'Freeing…' : 'Free the GPU'}</${Button}>`;
+    ${busy ? 'Freeing…' : ram ? 'Free up memory' : 'Free the GPU'}</${Button}>`;
 }
 
 function SoundToggle() {
@@ -75,6 +78,8 @@ function SoundToggle() {
 }
 
 function TopBar({ path, onHelp }) {
+  // First run shows only the mark: every other control would lead somewhere that isn't ready yet.
+  if (path === SETUP.path) return html`<header class="bar"><${Logo} /></header>`;
   return html`<header class="bar">
     <${Logo} />
     <nav class="tabs" aria-label="Sections">
@@ -90,19 +95,10 @@ function TopBar({ path, onHelp }) {
   </header>`;
 }
 
-function Banners() {
+function Banners({ path }) {
   const conn = useStore((s) => s.conn);
   const gpu = useStore((s) => s.gpu);
-  const [ollamaMsg, setOllamaMsg] = useState(null);
-  const [checking, setChecking] = useState(false);
-  const down = gpu?.ollamaOk === false;
-
-  const probe = async () => {
-    setChecking(true);
-    try { await api.get('/api/models'); setOllamaMsg(null); } catch (e) { setOllamaMsg(e.message); }
-    setChecking(false);
-  };
-  useEffect(() => { if (down && !ollamaMsg) probe(); }, [down]);
+  const down = gpu?.ollamaOk === false && path !== SETUP.path; // setup has its own Ollama step
 
   return html`<div class="banners">
     ${conn === 'reconnecting' ? html`<div class="banner banner-teal" role="status">
@@ -111,8 +107,8 @@ function Banners() {
     </div>` : null}
     ${down ? html`<div class="banner banner-danger" role="alert">
       <${Icon} name="alert" />
-      <p><b>Ollama isn't answering.</b> ${ollamaMsg ?? 'Start it (run "ollama serve" or open the Ollama app), then retry.'}</p>
-      <${Button} size="sm" icon="retry" busy=${checking} disabled=${checking} onClick=${probe}>${checking ? 'Checking…' : 'Retry'}</${Button}>
+      <p><b>Ollama isn't running.</b> It's the program that runs your models, so nothing can answer until it's open.</p>
+      <${Button} size="sm" href="/setup">Fix it</${Button}>
     </div>` : null}
     ${gpu?.gpu && gpu.gpu.ok === false ? html`<div class="banner banner-desk" role="status">
       <${Icon} name="alert" />
@@ -165,6 +161,9 @@ function App() {
   const main = useRef(null);
   const first = useRef(true);
 
+  // A computer that has never been set up starts at setup instead of an empty table.
+  useEffect(() => { api.get('/api/setup').then((s) => { if (s.needed && location.pathname !== '/setup') navigate('/setup'); }, () => {}); }, []);
+
   useEffect(() => {
     document.title = route && route.path !== '/' ? `${route.label} · SpudDeck` : 'SpudDeck';
     if (first.current) { first.current = false; return; }
@@ -182,6 +181,7 @@ function App() {
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey || isField(e.target) || sheet.current?.open) return;
+      if (location.pathname === SETUP.path) return;
       if (e.key >= '1' && e.key <= String(ROUTES.length)) { e.preventDefault(); navigate(ROUTES[Number(e.key) - 1].path); }
       else if (e.key === '/') {
         e.preventDefault();
@@ -196,7 +196,7 @@ function App() {
   return html`<div class="app">
     <a class="skip" href="#main">Skip to the table</a>
     <${TopBar} path=${path} onHelp=${() => sheet.current?.showModal()} />
-    <${Banners} />
+    <${Banners} path=${path} />
     <main id="main" class="view" tabindex="-1" ref=${main}>
       ${route ? html`<${ViewFrame} key=${route.path} route=${route} query=${query} />` : html`<${NotFound} />`}
     </main>

@@ -27,7 +27,7 @@ export function createGpuQueue({ ollama, gpu, models, bus }) {
   async function prepare(job) {
     job.phase = 'fit'; publish();
     const fit = await models.fit(job.model, job.numCtx);
-    if (fit.fits === false && !job.allowSpill) throw Err.wouldSpill(fit);
+    if (fit.fits === false && !fit.soft && !job.allowSpill) throw Err.wouldSpill(fit);
 
     const loaded = await ollama.ps();
     const others = loaded.filter((m) => m.name !== job.model || (m.context_length && m.context_length !== job.numCtx));
@@ -38,7 +38,8 @@ export function createGpuQueue({ ollama, gpu, models, bus }) {
     const t0 = Date.now();
     if (!already) { job.phase = 'loading'; publish(); await ollama.load(job.model, job.numCtx, job.ctrl.signal); }
     const after = (await ollama.ps()).find((m) => m.name === job.model);
-    const spillMiB = after ? Math.max(0, Math.round((after.size - after.size_vram) / MIB_BYTES)) : 0;
+    // "Spilled to CPU" means nothing when the pool already is the computer's memory.
+    const spillMiB = after && !fit.soft ? Math.max(0, Math.round((after.size - after.size_vram) / MIB_BYTES)) : 0;
     const load = { fit, loadMs: already ? 0 : Date.now() - t0, warm: already, spillMiB, vramMiB: after ? Math.round(after.size_vram / MIB_BYTES) : null, unloaded: others.map((m) => m.name) };
     if (spillMiB > 0) bus.emit('warning', { code: 'SPILLED', message: `${job.model} spilled ${(spillMiB / 1024).toFixed(1)} GB to CPU. Expect slow tokens.`, model: job.model, spillMiB });
     gpu.tick().catch(() => {});

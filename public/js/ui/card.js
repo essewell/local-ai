@@ -16,12 +16,13 @@ export function Card({ agent, fitEntry, selected, onGpu, disabled, onSelect }) {
     .filter(Boolean).join(' ');
   const costText = fit ? `${gb(fit.needMiB)}` : missing ? '–' : '…';
   const costLabel = fit
-    ? `Costs ${gb(fit.needMiB)} GB of VRAM, ${estimated ? 'estimated' : 'measured on this card'}${unaffordable ? `; ${gb(fit.spillMiB)} GB would spill to CPU` : ''}.`
+    ? `Costs ${gb(fit.needMiB)} GB of ${fit.soft ? 'memory' : 'VRAM'}, ${estimated ? 'estimated' : 'measured on this computer'}${unaffordable ? (fit.soft ? '; it will be a tight squeeze' : `; ${gb(fit.spillMiB)} GB would spill to CPU`) : ''}.`
     : missing ? 'Model not installed.' : 'Checking the cost.';
 
   let state;
   if (missing) state = html`<span class="ft-warn">Not installed</span>`;
-  else if (onGpu) state = html`<span class="ft-gpu">On the GPU</span>`;
+  else if (onGpu) state = html`<span class="ft-gpu">Loaded</span>`;
+  else if (unaffordable && fit.soft) state = html`<span class="ft-warn">Tight fit</span>`;
   else if (unaffordable) state = html`<span class="ft-danger">Spills ${gb(fit.spillMiB)} GB</span>`;
   else if (fit) state = html`<span>${estimated ? 'Estimated' : 'Measured'}</span>`;
   else state = html`<span>…</span>`;
