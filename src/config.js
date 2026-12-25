@@ -63,6 +63,7 @@ export const config = {
   benchCtxSizes: [4096, 8192, 16384, 32768],
   benchPrompt: 'Write a vivid 120-word scene of a Zamboni resurfacing an empty arena at midnight.',
   benchNumPredict: 160,
+  benchReplies: 3,
   benchWarmupPredict: 4,
   benchMaxCells: 24,
   benchListLimit: 500,
@@ -84,6 +85,7 @@ export const config = {
   maxBodyBytes: 1 * MIB,
 
   // First run and computers without a big graphics card.
+  nvidiaSmiTries: 5,
   minVramMiB: 5500, // an NVIDIA card smaller than this is shared with system RAM, so the pool shows RAM instead
   ramSafetyMarginMiB: 1024,
   ollamaInstallerUrl: set('OLLAMA_INSTALLER_URL') ?? 'https://ollama.com/download/OllamaSetup.exe',

@@ -182,3 +182,6 @@
   .sb-change-head { grid-template-columns: auto minmax(0, 1fr); }
   .sb-undo { grid-column: 1 / -1; justify-self: start; }
 }
+
+.sb-add-file { justify-self: start; align-self: flex-start; margin: var(--sp-2) 0; }
+.sb-add-file:focus-within { outline: 2px solid var(--teal-l); outline-offset: 2px; }

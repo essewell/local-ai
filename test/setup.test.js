@@ -52,7 +52,7 @@ test('a fresh install: download with progress, then deal cards on that model', a
     const speed = (await t.post('/api/setup/speed', { model: 'gemma4:e2b-it-qat' })).json;
     assert.ok(speed.tokPerS > 0);
 
-    assert.equal((await t.post('/api/setup/finish', { model: 'gemma4:e2b-it-qat' })).json.dealt, 5);
+    assert.equal((await t.post('/api/setup/finish', { model: 'gemma4:e2b-it-qat' })).json.dealt, 8);
     const cards = (await t.get('/api/agents')).json;
     assert.ok(cards.every((c) => c.model === 'gemma4:e2b-it-qat'));
     assert.equal((await t.get('/api/setup')).json.needed, false);
@@ -97,4 +97,15 @@ test('the Ollama installer is opened only when its signature checks out', async 
     assert.equal(fs.readFileSync(good.opened, 'utf8'), 'MZxx');
     fs.rmSync(good.opened);
   } finally { delete process.env.SPUDDECK_OLLAMA_APP; srv.close(); }
+});
+
+test('a card that is slow to answer at startup is asked again, a missing one is not', async () => {
+  const { createMemoryQuery } = await import('../src/gpu.js');
+  let calls = 0;
+  const slow = createMemoryQuery(async () => (++calls < 3 ? { ok: false, retry: true } : { ok: true, totalMiB: 12282 }), async () => ({ ok: true, kind: 'ram' }));
+  assert.equal((await slow()).kind, undefined);
+  await slow();
+  assert.equal((await slow()).totalMiB, 12282);
+  const none = createMemoryQuery(async () => ({ ok: false, retry: false }), async () => ({ ok: true, kind: 'ram' }));
+  assert.equal((await none()).kind, 'ram');
 });

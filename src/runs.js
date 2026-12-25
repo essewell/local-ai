@@ -21,7 +21,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
   }
 
   // Shared by runs, arena and experiments: one queued GPU job that runs one agent turn and records it.
-  function queueTurn({ runId, agent, memories = [], messages, numPredict, allowSpill = false, label, kind = 'run', think }) {
+  function queueTurn({ runId, agent, memories = [], messages, numPredict, allowSpill = false, label, kind = 'run', think, format }) {
     const rec = createRecorder({ db, bus, runId });
     let toolNames = JSON.parse(agent.tools || '[]');
     let output = '';
@@ -45,7 +45,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
         rec.text = (k, s) => { if (k === 'token') output += s; origText(k, s); };
         const res = await runChat({
           ollama, model: agent.model, numCtx: agent.num_ctx, messages, toolNames, numPredict,
-          temperature: agent.temperature ?? undefined, think, signal, rec,
+          temperature: agent.temperature ?? undefined, think, format, signal, rec,
           toolRunner: createToolRunner({ sandbox, runId }),
         });
         const t = res.totals;
@@ -71,7 +71,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
   // shortcut: two replies to the same turn share the earlier history but see each other if sent in turn; fine for one person.
   const turnsUpTo = (run) => {
     const thread = run.thread_id ?? run.id;
-    return db.all(`SELECT id, prompt, output FROM runs WHERE (id = ? OR thread_id = ?) AND created_at <= ? ORDER BY created_at`, thread, thread, run.created_at);
+    return db.all(`SELECT id, prompt, output FROM runs WHERE (id = ? OR thread_id = ?) AND created_at <= ? AND status NOT IN ('failed', 'interrupted') ORDER BY created_at`, thread, thread, run.created_at);
   };
 
   // Newest turns first until the context is spoken for, leaving room for the answer.

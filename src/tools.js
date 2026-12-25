@@ -22,6 +22,14 @@ export const TOOL_DEFS = {
     description: 'Append text to the end of a workspace file (creates it if missing).',
     parameters: { type: 'object', properties: { path: str('File path inside the workspace'), content: str('Text to append') }, required: ['path', 'content'] },
   },
+  calculate: {
+    description: 'Do arithmetic exactly. Supports + - * / % ^ and parentheses.',
+    parameters: { type: 'object', properties: { expression: str('Like "(12.5 * 4) / 3"') }, required: ['expression'] },
+  },
+  what_time: {
+    description: 'Get the current date, day and time on this computer.',
+    parameters: { type: 'object', properties: {}, required: [] },
+  },
   roll_dice: {
     description: 'Roll dice. Returns each roll and the total.',
     parameters: { type: 'object', properties: { count: int('How many dice'), sides: int('Sides per die') }, required: ['count', 'sides'] },
@@ -55,6 +63,29 @@ export function validateCall(call, allowed) {
   return { name, args };
 }
 
+// A small arithmetic reader. Model output is untrusted, so nothing here is ever evaluated as code.
+export function calculate(expression) {
+  const source = String(expression);
+  const bad = () => Err.invalid(`Can't work out "${source.slice(0, 80)}". Use numbers, + - * / % ^ and parentheses.`);
+  if (source.length > 200) throw bad();
+  const tokens = source.match(/\d+(?:\.\d+)?|\.\d+|[-+*/%^()]|\S/g) ?? [];
+  let i = 0;
+  const take = (...ops) => (ops.includes(tokens[i]) ? tokens[i++] : null);
+  const sum = () => { let v = product(), op; while ((op = take('+', '-'))) v = op === '+' ? v + product() : v - product(); return v; };
+  const product = () => { let v = signed(), op; while ((op = take('*', '/', '%'))) { const w = signed(); v = op === '*' ? v * w : op === '/' ? v / w : v % w; } return v; };
+  const signed = () => (take('-') ? -signed() : power());
+  const power = () => { const v = atom(); return take('^') ? v ** signed() : v; };
+  const atom = () => {
+    if (take('(')) { const v = sum(); if (!take(')')) throw bad(); return v; }
+    const n = Number(tokens[i++]);
+    if (!Number.isFinite(n)) throw bad();
+    return n;
+  };
+  const value = sum();
+  if (i !== tokens.length || !Number.isFinite(value)) throw bad();
+  return Math.round(value * 1e10) / 1e10;
+}
+
 export function createToolRunner({ sandbox, runId, random = Math.random }) {
   const impl = {
     list_files: ({ path = '.' }) => sandbox.list(path),
@@ -67,6 +98,8 @@ export function createToolRunner({ sandbox, runId, random = Math.random }) {
       const v = sandbox.write(path, content, { runId, append: true });
       return { result: { path: v.path, op: v.op, added: v.diff.stats.added, versionId: v.id }, diff: v.diff };
     },
+    calculate: ({ expression }) => ({ expression, value: calculate(expression) }),
+    what_time: () => ({ now: new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }) }),
     roll_dice: ({ count, sides }) => {
       const c = Number(count), s = Number(sides);
       if (!(c >= 1 && c <= config.diceMaxCount && s >= config.diceMinSides && s <= config.diceMaxSides)) throw Err.invalid(`Roll 1-${config.diceMaxCount} dice with ${config.diceMinSides}-${config.diceMaxSides} sides.`);

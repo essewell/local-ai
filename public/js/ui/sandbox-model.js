@@ -96,7 +96,7 @@ export function author(v, runsById) {
   }
   if (v.run_id) return { name: `Run ${v.run_id.slice(0, 8)}`, seed: v.run_id, href: `/replays?run=${encodeURIComponent(v.run_id)}`, linkText: 'Replay the run' };
   if (v.path?.startsWith('cowrite/')) return { name: 'Co-write experiment', seed: v.path, href: '/experiments', linkText: 'See experiments' };
-  return { name: 'Outside a run', seed: v.id, href: null };
+  return { name: 'You', seed: 'you', href: null };
 }
 
 // The newest change to a path that is still in effect (the only one undo can rewind cleanly).

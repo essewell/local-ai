@@ -20,7 +20,7 @@ const TITLE_CHARS = 48;
 const fmt = new Intl.NumberFormat();
 const toDate = (iso) => new Date(/Z|\+/.test(iso) ? iso : `${iso}Z`);
 const when = (iso) => (iso ? toDate(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
-const PHASE = { queued: 'On deck, waiting for the GPU…', fit: 'Checking it fits…', loading: 'Loading the model into VRAM…', swapping: 'Swapping the last model out…', running: 'Waiting for the first word…' };
+const PHASE = { queued: 'On deck, waiting for the GPU…', fit: 'Checking it fits…', loading: 'Loading the model into memory…', swapping: 'Swapping the last model out…', running: 'Waiting for the first word…' };
 
 // shortcut: the experiments row stores only error_message, so the code is read back from the server's stable wording;
 // drop this once the row carries error_code.

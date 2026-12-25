@@ -13,7 +13,10 @@ skill for UI. Plan: Notion page "local-ai public release: build plan".
 | step3-setup | #4 | done: `src/setup.js`, `public/js/views/setup.js`; real run at 56 tok/s on the 4070 SUPER |
 | step4-chat | #5 | done: reply threads, `src/memory.js`, options drawer |
 | step5-pagemaker | #6 | done: `src/pages.js`, `public/js/views/pages.js` |
-| step6-agents | | more cards and tools, games and bench fixes |
+| step6-agents | #7 | done: 3 cards, 2 tools, add a file, tic-tac-toe retry, median bench |
+
+Left for Emmett: review and merge #1, then #3 to #7 in order; publish a release (the CI builds the installer as an artifact,
+there is no release job); try it on the 8 GB laptop.
 
 ## Working on it
 

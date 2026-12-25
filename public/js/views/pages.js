@@ -17,6 +17,7 @@ export default function Pages() {
   const [change, setChange] = useState(false);
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
+  const [reloads, setReloads] = useState(0);
   const shown = useRef(null);
 
   const loadList = useCallback(() => api.get('/api/pages').then(setList, setError), []);
@@ -57,7 +58,9 @@ export default function Pages() {
   const stop = () => api.post(`/api/runs/stop?id=${encodeURIComponent(current.id)}`).catch(setError);
   const fresh = () => { shown.current = null; setCurrent(null); setChange(false); setAsk(''); setError(null); };
 
-  const ready = current && !busy && /<\w/.test(current.text);
+  const ready = current && !busy && /<!doctype html|<html[\s>]|<(style|body|div|main|h1)[\s>]/i.test(current.text); // as src/pages.js
+  // A page that reloads itself asks from inside its box, which the server refuses; load it again from out here.
+  const onFrameLoad = (e) => { if (e.currentTarget.dataset.loaded) setReloads((n) => n + 1); else e.currentTarget.dataset.loaded = '1'; };
 
   return html`<div class="maker">
     <section class="panel maker-side" aria-labelledby="maker-h">
@@ -86,13 +89,13 @@ export default function Pages() {
           : html`${ready ? html`<${Button} size="sm" onClick=${() => { setChange(true); document.getElementById('page-ask').focus(); }}>Change it</${Button}>` : null}
             <${Button} size="sm" variant="quiet" icon="plus" onClick=${fresh}>New page</${Button}>`}
       </header>` : null}
-      ${!current ? html`<div class="maker-empty"><h2>Nothing on the easel</h2><p>Your page appears here. It runs locked in this box: it can't see your files or reach the internet.</p></div>`
+      ${!current ? html`<div class="maker-empty"><h2>Nothing on the easel</h2><p>Your page appears here. It runs locked in this box: it can't see your files or the app, and web requests from it are blocked.</p></div>`
         : busy ? html`<div class="maker-writing" role="status">
             <p><span class="spinner" aria-hidden="true"></span>${current.text ? `Writing your page, ${lines(current.text)} lines so far…` : 'Getting the model ready…'}</p>
             <pre aria-hidden="true">${current.text.slice(-1200)}</pre>
           </div>`
         : ready ? html`${current.truncated ? html`<p class="sys-note sys-warn">It ran out of room, so the end may be missing. Ask for something simpler.</p>` : null}
-            <iframe class="maker-frame" key=${current.id} title=${current.title} sandbox="allow-scripts" referrerpolicy="no-referrer" src=${`/api/page?id=${encodeURIComponent(current.id)}`}></iframe>`
+            <iframe class="maker-frame" key=${`${current.id}-${reloads}`} onLoad=${onFrameLoad} title=${current.title} sandbox="allow-scripts" referrerpolicy="no-referrer" src=${`/api/page?id=${encodeURIComponent(current.id)}`}></iframe>`
         : current.error && current.error.code !== 'STOPPED' ? html`<${ErrorCard} error=${current.error} />`
         : html`<div class="maker-empty"><p>No page came out of that one. Try asking again.</p></div>`}
     </section>

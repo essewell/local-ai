@@ -124,6 +124,26 @@ function EmptyFolder() {
   </div>`;
 }
 
+// Text files only; the server's size cap and path rules apply to these the same as to anything a card writes.
+function AddFile() {
+  const add = async (e) => {
+    const input = e.currentTarget;
+    for (const file of input.files) {
+      try {
+        const content = await file.text();
+        if (/[\u0000\uFFFD]/.test(content)) throw new Error('Only plain text files work, like .txt, .md or .csv.');
+        const { path } = await api.post('/api/file/add', { name: file.name, content });
+        toast({ tone: 'ok', title: `Added ${path}`, body: 'The Archivist, or any card that reads files, can open it now.' });
+      } catch (err) {
+        toast({ title: `Couldn't add ${file.name}`, body: err.message });
+      }
+    }
+    input.value = '';
+  };
+  return html`<label class="btn btn-ghost btn-sm sb-add-file">Add a text file
+    <input type="file" class="sr-only" multiple accept=".txt,.md,.csv,.json,.log,text/*" onChange=${add} /></label>`;
+}
+
 function Tree({ tree, current, listCap }) {
   const root = useMemo(() => (tree.data ? buildTree(tree.data.entries) : null), [tree.data]);
   return html`<section class="panel sb-tree" aria-labelledby="sb-tree-h" aria-busy=${tree.loading ? 'true' : 'false'}>
@@ -131,6 +151,7 @@ function Tree({ tree, current, listCap }) {
       <h1 id="sb-tree-h">Workspace</h1>
       ${root?.files ? html`<span class="count">${plural(root.files, 'file')}</span>` : null}
     </div>
+    <${AddFile} />
     ${tree.error ? html`<${ErrorCard} error=${tree.error} onRetry=${tree.reload} compact />`
       : !root ? html`<p class="sys-note">Reading the folder…</p>`
       : !root.children.length ? html`<${EmptyFolder} />`

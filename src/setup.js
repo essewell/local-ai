@@ -92,11 +92,13 @@ export function createSetup({ db, bus, ollama, gpu, agents, queue, installerUrl 
   // One long job at a time, with progress on the event stream. The caller gets an answer straight away.
   function run(kind, extra, work) {
     if (job && !job.error && job.phase !== 'done') return job;
-    ctrl = new AbortController();
+    const mine = ctrl = new AbortController();
     job = { kind, phase: 'starting', done: 0, total: null, error: null, ...extra };
     bus.emit('setup', job);
-    work(ctrl.signal).then(() => update({ phase: 'done' }), (e) => {
-      if (isAbort(e) || ctrl.signal.aborted) { job = null; bus.emit('setup', { phase: 'cancelled' }); return; }
+    // A cancelled job can finish after its replacement has started; only the current one may touch the state.
+    work(mine.signal).then(() => { if (ctrl === mine) update({ phase: 'done' }); }, (e) => {
+      if (ctrl !== mine) return;
+      if (isAbort(e) || mine.signal.aborted) { job = null; bus.emit('setup', { phase: 'cancelled' }); return; }
       if (!(e instanceof LabError)) console.error(e);
       update({ error: e.message });
     });
@@ -161,10 +163,17 @@ export function createSetup({ db, bus, ollama, gpu, agents, queue, installerUrl 
     });
   }
 
-  function cancel() { ctrl?.abort(); job = null; return { cancelled: true }; }
+  function cancel() {
+    ctrl?.abort();
+    ctrl = null;
+    job = null;
+    bus.emit('setup', { phase: 'cancelled' });
+    return { cancelled: true };
+  }
 
   // A short real reply, so "slow on this computer" is measured and not guessed.
   async function speed(model) {
+    if (queue.paused) throw Err.gpuPaused();
     const names = (await ollama.tags()).map((t) => t.name);
     if (!names.includes(model)) throw Err.modelMissing(model);
     const job_ = queue.enqueue({

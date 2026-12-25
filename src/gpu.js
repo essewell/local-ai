@@ -15,7 +15,7 @@ export function queryNvidiaSmi() {
       ['--query-gpu=name,memory.total,memory.used,utilization.gpu,temperature.gpu', '--format=csv,noheader,nounits'],
       { timeout: config.nvidiaSmiTimeoutMs, windowsHide: true },
       (err, stdout) => {
-        if (err) return resolve({ ok: false, error: `nvidia-smi unavailable: ${err.message.split('\n')[0]}` });
+        if (err) return resolve({ ok: false, retry: err.code !== 'ENOENT', error: `nvidia-smi unavailable: ${err.message.split('\n')[0]}` });
         const [name, total, used, util, temp] = stdout.trim().split('\n')[0].split(',').map((s) => s.trim());
         resolve({ ok: true, name, totalMiB: Number(total), usedMiB: Number(used), utilPct: Number(util), tempC: Math.round(Number(temp)) });
       });
@@ -29,12 +29,14 @@ export const queryRam = () => Promise.resolve({
 
 // NVIDIA card if there is a big enough one, else RAM. Once a card has answered, a later hiccup stays an error.
 export function createMemoryQuery(smi = queryNvidiaSmi, ram = queryRam) {
-  let card = null;
+  let card = null, failures = 0;
   return async () => {
     if (card === false) return ram();
     const g = await smi();
     if (g.ok && g.totalMiB >= config.minVramMiB) { card = true; return g; }
     if (card) return g;
+    // Right after sign-in the driver can be slow. "No such program" settles it at once.
+    if (g.retry && ++failures < config.nvidiaSmiTries) return g;
     card = false;
     return ram();
   };

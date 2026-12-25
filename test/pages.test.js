@@ -27,3 +27,9 @@ test('a made page is served locked: no network, no app, sandboxed', async (t) =>
   await until(async () => (await app.get(`/api/run?id=${next}`)).json.run.status === 'done');
   assert.deepEqual((await app.get('/api/pages')).json.map((p) => p.id), [next]);
 });
+
+test('WebRTC is taken away before the page runs, without breaking the doctype', async () => {
+  const { lockPage } = await import('../src/pages.js');
+  assert.match(lockPage('<!doctype html><html></html>'), /^<!doctype html><script>.*RTCPeerConnection.*<\/script><html>/);
+  assert.match(lockPage('<div>x</div>'), /^<script>.*<\/script><div>/);
+});

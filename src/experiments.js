@@ -41,7 +41,9 @@ export function createExperiments({ db, bus, runs, agents, queue, sandbox }) {
     if (agentIds.length > config.experimentMaxAgents) throw Err.invalid(`${config.experimentMaxAgents} agents at most.`);
     if (kind !== 'tictactoe' && (typeof topic !== 'string' || !topic.trim())) throw Err.invalid('Give them a topic.');
     if (queue.paused) throw Err.gpuPaused();
-    const cast = agentIds.map((a) => agents.get(a));
+    const picked = agentIds.map((a) => agents.get(a));
+    // Cards sharing a model share its largest context, or Ollama reloads the model between every turn.
+    const cast = picked.map((c) => ({ ...c, num_ctx: Math.max(...picked.filter((o) => o.model === c.model).map((o) => o.num_ctx)) }));
     const caps = {
       maxTurns: clampInt(maxTurns, config.experimentMinTurns, config.experimentHardMaxTurns, kind === 'tictactoe' ? config.experimentTicTacToeTurns : config.experimentMaxTurns),
       maxTokens: clampInt(maxTokens, config.experimentMinTokens, config.experimentHardMaxTokens, config.experimentMaxTokens),
@@ -58,12 +60,22 @@ export function createExperiments({ db, bus, runs, agents, queue, sandbox }) {
     return { id };
   }
 
-  async function turn(id, n, agent, userContent, allowSpill, numPredict) {
-    const runId = runs.createRow({ kind: 'experiment', agentId: agent.id, parentId: id, label: `Turn ${n} · ${agent.name}`, model: agent.model, numCtx: agent.num_ctx, prompt: userContent });
+  async function turn(id, n, agent, userContent, allowSpill, numPredict, format) {
+    const runId = runs.createRow({ kind: 'experiment', agentId: agent.id, parentId: id, label: `Turn ${n}${format ? ' (again)' : ''} · ${agent.name}`, model: agent.model, numCtx: agent.num_ctx, prompt: userContent });
     live.get(id).currentRunId = runId;
-    const res = await runs.queueTurn({ runId, agent, allowSpill, kind: 'experiment', label: `Experiment turn ${n}`, numPredict, think: false,
+    const res = await runs.queueTurn({ runId, agent, allowSpill, kind: 'experiment', label: `Experiment turn ${n}`, numPredict, think: false, format,
       messages: [{ role: 'system', content: systemPrompt(agent) }, { role: 'user', content: userContent }] }).promise;
     return { runId, text: res.text.trim(), tokens: res.totals.tokensOut };
+  }
+
+  async function secondTry(id, n, agent, prompt, board, cfg, room) {
+    const free = board.flatMap((c, i) => (c ? [] : [i + 1]));
+    const format = { type: 'object', properties: { move: { type: 'integer', enum: free } }, required: ['move'] };
+    const ask = `${prompt}\nThe free squares are ${free.join(', ')}. Answer as JSON: {"move": <number>}.`;
+    const out = await turn(id, n, { ...agent, tools: '[]' }, ask, cfg.allowSpill, Math.min(32, room), format);
+    let move = null;
+    try { move = JSON.parse(out.text).move; } catch { /* still a foul */ }
+    return { move: free.includes(move) ? move : null, tokens: out.tokens ?? 0 };
   }
 
   async function loop(id, kind, cast, cfg) {
@@ -99,8 +111,15 @@ export function createExperiments({ db, bus, runs, agents, queue, sandbox }) {
 
       if (kind === 'tictactoe') {
         const mark = n % 2 === 1 ? 'X' : 'O';
-        const move = ticTacToe.parseMove(out.text.match(/MOVE:\s*(\d)/i)?.[1] ?? out.text, board);
-        // An illegal or missing move forfeits the turn: the referee places nothing, the game moves on.
+        let move = ticTacToe.parseMove(out.text.match(/MOVE:\s*(\d)/i)?.[1] ?? out.text, board);
+        // Small models often name a taken square. Ask once more with the answer held to the free ones.
+        if (!move && !live.get(id)?.stopped && tokens < cfg.maxTokens) {
+          const again = await secondTry(id, n, agent, prompt, board, cfg, cfg.maxTokens - tokens).catch((e) => { if (e.code !== 'STOPPED') throw e; return null; });
+          tokens += again?.tokens ?? 0;
+          move = again?.move ?? null;
+          if (move) entry.retried = true;
+        }
+        // Still nothing legal forfeits the turn: the referee places nothing, the game moves on.
         if (move) board[move - 1] = mark;
         Object.assign(entry, { mark, move, board: [...board], foul: !move });
         const w = ticTacToe.winner(board);

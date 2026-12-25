@@ -13,12 +13,12 @@ const fmt0 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const tps = (v) => (v == null ? '—' : v >= TPS_WHOLE_AT ? fmt0.format(v) : fmt1.format(v));
 
 export const ERROR_TITLES = {
-  OUT_OF_MEMORY: 'Out of VRAM', MODEL_MISSING: 'Not installed', OLLAMA_DOWN: "Ollama didn't answer", STREAM_CUT: 'Stream cut off',
+  OUT_OF_MEMORY: 'Out of memory', MODEL_MISSING: 'Not installed', OLLAMA_DOWN: "Ollama didn't answer", STREAM_CUT: 'Stream cut off',
   WOULD_SPILL: "Wouldn't fit", BAD_TOOL_CALLS: 'Fumbled', INTERNAL: 'Failed',
 };
 const WAITING = {
   queued: ['On deck', 'Waiting for the GPU'], fit: ['Checking fit', 'Sizing it up'], swapping: ['Swapping', 'Unloading the last model'],
-  loading: ['Loading', 'Into VRAM'], running: ['Measuring', 'Timing tokens'], skipped: ['Not measured', 'Stopped before its turn'],
+  loading: ['Loading', 'Into memory'], running: ['Measuring', 'Timing tokens'], skipped: ['Not measured', 'Stopped before its turn'],
 };
 const LIVE_STATES = ['fit', 'loading', 'swapping', 'running'];
 

@@ -1,9 +1,10 @@
 // First run: check the computer, get Ollama, get a Gemma 4 that fits, deal the cards. Safe to close and come back:
 // every step is read from what is actually on the computer.
-import { html, useState, useEffect, useCallback, useRef } from '../../vendor/preact-htm.js';
+import { html, useState, useEffect, useCallback } from '../../vendor/preact-htm.js';
 import { api } from '../api.js';
 import { useEvent, toast } from '../store.js';
 import { navigate } from '../router.js';
+import { resumeQueue } from '../actions.js';
 import { Button } from '../ui/button.js';
 import { Icon } from '../ui/icons.js';
 import { AgentArt } from '../ui/art.js';
@@ -75,10 +76,9 @@ function BoosterCard({ model, fill, note }) {
 export default function Setup() {
   const { data, error, load } = useSetup();
   const [choice, setChoice] = useState(null);
-  const [speed, setSpeed] = useState(null); // { model, tokPerS, waitSeconds } | { model, running } | { model, error }
+  const [speeds, setSpeeds] = useState({}); // model -> { tokPerS, waitSeconds } | { running } | { error }
   const [actionError, setActionError] = useState(null);
   const [dealing, setDealing] = useState(false);
-  const asked = useRef(new Set());
 
   const models = data?.models ?? [];
   const model = models.find((m) => m.key === choice) ?? models.find((m) => m.suggested && m.installedAs)
@@ -94,17 +94,18 @@ export default function Setup() {
   };
 
   const check = async (tag) => {
-    setSpeed({ model: tag, running: true });
-    try { setSpeed({ model: tag, ...(await api.post('/api/setup/speed', { model: tag })) }); }
-    catch (e) { setSpeed({ model: tag, error: e }); }
+    const put = (result) => setSpeeds((all) => ({ ...all, [tag]: result }));
+    put({ running: true });
+    try { put(await api.post('/api/setup/speed', { model: tag })); } catch (e) { put({ error: e }); }
   };
   useEffect(() => {
     const tag = have ? model.installedAs : null;
-    if (tag && !asked.current.has(tag)) { asked.current.add(tag); check(tag); }
+    if (tag && !speeds[tag]) check(tag);
   }, [have, model?.installedAs]);
 
   // The last step lands below the fold; bring its button into view once there is something to press.
-  const answered = speed && speed.model === model?.installedAs && !speed.running;
+  const sp = speeds[model?.installedAs] ?? null;
+  const answered = !!sp && !sp.running;
   useEffect(() => { if (answered) document.querySelector('.steps .step:last-child')?.scrollIntoView({ block: 'nearest' }); }, [answered]);
 
   const finish = async (tag) => {
@@ -120,7 +121,6 @@ export default function Setup() {
   if (!data) return html`<p class="sys-note setup-loading">Looking at your computer…</p>`;
 
   const hw = data.hardware;
-  const sp = speed && speed.model === model?.installedAs ? speed : null;
   const slow = sp?.tokPerS != null && sp.tokPerS < SLOW_TOKENS_PER_S;
   const smaller = model && models.find((m) => m.key === SMALLER[model.key]);
   const ready = have && sp && !sp.running;
@@ -149,7 +149,8 @@ export default function Setup() {
               ollamaJob.phase === 'downloading' ? html`<${Progress} job=${ollamaJob} label="Downloading Ollama" onCancel=${() => act('/api/setup/cancel')} />`
               : html`<p class="setup-wait" role="status"><span class="spinner" aria-hidden="true"></span>
                   ${ollamaJob.phase === 'installing' ? "Ollama's installer is open. Click Install there; this page moves on by itself."
-                    : ollamaJob.phase === 'opening' ? 'Starting Ollama…' : 'Checking the download is really from Ollama…'}</p>`
+                    : ollamaJob.phase === 'opening' ? 'Starting Ollama…' : 'Checking the download is really from Ollama…'}</p>
+                  ${ollamaJob.phase !== 'checking' ? html`<p class="fine">Closed it by mistake? <button type="button" class="linkish" onClick=${() => act('/api/setup/cancel')}>Start this step again</button></p>` : null}`
             ) : data.platform !== 'win32' ? html`<p class="note">Get it from <a href="https://ollama.com/download" target="_blank" rel="noreferrer">ollama.com/download</a>, open it, then come back.</p>`
             : html`<div class="row">
                 <${Button} variant="gold" onClick=${() => act('/api/setup/ollama')}>${data.ollama.state === 'installed' ? 'Start Ollama' : 'Get Ollama'}</${Button}>
@@ -179,7 +180,8 @@ export default function Setup() {
       <${Step} n="4" title="First deal" state=${ready ? 'now' : 'next'}>
         ${!have ? html`<p class="note">A quick speed check, then your first cards.</p>`
           : sp?.running || !sp ? html`<p class="setup-wait" role="status"><span class="spinner" aria-hidden="true"></span>Trying a short reply. The first one takes longest, while the model loads.</p>`
-          : sp.error ? html`<${ErrorCard} error=${sp.error} compact onRetry=${() => check(model.installedAs)} />`
+          : sp.error ? html`<${ErrorCard} error=${sp.error} compact onRetry=${() => check(model.installedAs)}
+              onResume=${async () => { if (await resumeQueue()) check(model.installedAs); }} />`
           : html`<p class="note" role="status">${sp.tokPerS == null ? 'It answered.'
               : html`It writes about <b>${Math.max(1, Math.round(sp.tokPerS * WORDS_PER_TOKEN))} words a second</b>${slow ? ', which will feel slow.' : '. That works.'}`}</p>`}
         ${slow && smaller ? html`<p class="setup-warn">${smaller.name} is smaller and will answer faster.

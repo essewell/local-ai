@@ -1,5 +1,5 @@
 // "What Bard remembers": lines the person typed or ticked, each one removable.
-import { html, useState, useEffect, useCallback } from '../../vendor/preact-htm.js';
+import { html, useState, useEffect, useCallback, useRef } from '../../vendor/preact-htm.js';
 import { api } from '../api.js';
 import { useEvent } from '../store.js';
 import { Button } from './button.js';
@@ -11,6 +11,8 @@ export function MemoryPanel({ agent, chatRunId }) {
   const [offers, setOffers] = useState(null); // null | 'looking' | string[]
   const [error, setError] = useState(null);
 
+  const asking = useRef(null); // the card and chat that suggestions are wanted for
+  asking.current = `${agent.id}:${chatRunId}`;
   const load = useCallback(() => api.get(`/api/memories?agent=${encodeURIComponent(agent.id)}`).then(setLines, setError), [agent.id]);
   useEffect(() => { setLines([]); setDraft(''); setOffers(null); setError(null); load(); }, [agent.id]);
   useEffect(() => { setOffers(null); }, [chatRunId]);
@@ -30,7 +32,13 @@ export function MemoryPanel({ agent, chatRunId }) {
   };
   const look = async () => {
     setOffers('looking'); setError(null);
-    try { setOffers((await api.post('/api/memories/suggest', { runId: chatRunId })).facts); } catch (e) { setOffers(null); setError(e); }
+    const mine = asking.current;
+    try {
+      const { facts } = await api.post('/api/memories/suggest', { runId: chatRunId });
+      if (asking.current === mine) setOffers(facts);
+    } catch (e) {
+      if (asking.current === mine) { setOffers(null); setError(e); }
+    }
   };
 
   return html`<section class="panel memory" aria-labelledby="memory-h">

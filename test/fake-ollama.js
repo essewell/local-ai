@@ -11,6 +11,7 @@ export const FAKE_MODELS = {
   'fake:huge': { size: 20 * GiB }, // never fits on 12 GB
   'fake:slow': { size: 4 * GiB },
   'fake:ttt': { size: 4 * GiB },
+  'fake:stubborn': { size: 4 * GiB, behavior: 'stubborn' },
   'fake:overthink': { size: 4 * GiB }, // thinks until the output cap, never answers
   'fake:notools': { size: 4 * GiB, behavior: 'chat', noTools: true }, // like gemma3: Ollama 400s if sent tools // tic-tac-toe player: always names the lowest free square
 };
@@ -125,6 +126,11 @@ export async function startFakeOllama({ models = FAKE_MODELS, tokenMs = 0 } = {}
     if (behaviorOf(model) === 'badtool') {
       line({ message: { role: 'assistant', content: '', tool_calls: [{ function: { name: 'write_file', arguments: '{"path": broken json' } }] }, done: false });
       return done(8);
+    }
+    // Always names the middle square; only the constrained retry gets a free one out of it.
+    if (behaviorOf(model) === 'stubborn') {
+      words(json.format ? JSON.stringify({ move: json.format.properties.move.enum[0] }) : 'The middle is mine. MOVE: 5');
+      return done(6);
     }
     if (behaviorOf(model) === 'ttt') {
       const board = json.messages.at(-1).content.match(/(\d|X|O) \| (\d|X|O) \| (\d|X|O)/g)?.join(' ') ?? '';

@@ -165,8 +165,7 @@ function Setup({ cellCap, chat, embed, modelsLoading, modelsErr, onRetryModels, 
       ${modelsLoading ? html`<ul class="bs-list">${[0, 1, 2, 3].map(() => html`<li class="bs-ghost" aria-hidden="true"></li>`)}</ul>`
         : chat.length ? html`<ul class="bs-list">${chat.map((m) => html`<${ModelPick} key=${m.name} m=${m} checked=${picks.includes(m.name)} onToggle=${togglePick} />`)}</ul>`
         : !modelsErr ? html`<div class="bs-empty">
-            <p>No chat models installed, so there's nothing to deal. Pull one, then come back:</p>
-            <div class="cmd"><code>ollama pull qwen3:8b</code></div>
+            <p>No chat models yet, so there's nothing to deal. <a href="/setup">Get a model</a>, then come back.</p>
           </div>` : null}
       ${embed.length ? html`<p class="note bs-embed"><code>${embed.map((m) => m.name).join(', ')}</code> ${embed.length === 1 ? 'is' : 'are'} embed-only, so there are no tokens to time.</p>` : null}
     </fieldset>
