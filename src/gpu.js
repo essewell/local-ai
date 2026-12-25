@@ -1,5 +1,6 @@
 // Live VRAM budget (desktop / weights / context / free) and the fit check every load passes first.
 import { execFile } from 'node:child_process';
+import os from 'node:os';
 import { config, MIB_BYTES } from './config.js';
 
 const toMiB = (bytes) => Math.round((bytes ?? 0) / MIB_BYTES);
@@ -21,13 +22,32 @@ export function queryNvidiaSmi() {
   });
 }
 
+// "Mana is memory": with no usable NVIDIA card the pool is the computer's own RAM.
+export const queryRam = () => Promise.resolve({
+  ok: true, kind: 'ram', name: 'System memory', totalMiB: toMiB(os.totalmem()), usedMiB: toMiB(os.totalmem() - os.freemem()), utilPct: null, tempC: null,
+});
+
+// NVIDIA card if there is a big enough one, else RAM. Once a card has answered, a later hiccup stays an error.
+export function createMemoryQuery(smi = queryNvidiaSmi, ram = queryRam) {
+  let card = null;
+  return async () => {
+    if (card === false) return ram();
+    const g = await smi();
+    if (g.ok && g.totalMiB >= config.minVramMiB) { card = true; return g; }
+    if (card) return g;
+    card = false;
+    return ram();
+  };
+}
+
 // Split nvidia-smi "used" into what Ollama holds and what the desktop/games hold.
 // Weights come from the model file size (tags); anything Ollama holds beyond that is KV cache + compute buffers.
 export function computeBudget(gpu, loaded, tagSizes) {
   if (!gpu?.ok) return null;
   let weights = 0, context = 0;
   const models = loaded.map((m) => {
-    const vram = toMiB(m.size_vram);
+    // On a RAM pool everything a model holds counts, wherever Ollama put it.
+    const vram = toMiB(gpu.kind === 'ram' ? m.size : m.size_vram);
     const total = toMiB(m.size);
     const fileMiB = toMiB(tagSizes.get(m.name) ?? tagSizes.get(m.model) ?? m.size);
     const w = Math.min(vram, fileMiB);
@@ -40,7 +60,7 @@ export function computeBudget(gpu, loaded, tagSizes) {
   const free = Math.max(0, gpu.totalMiB - gpu.usedMiB);
   return {
     totalMiB: gpu.totalMiB, usedMiB: gpu.usedMiB, desktopMiB: desktop, weightsMiB: weights, contextMiB: context, freeMiB: free,
-    cellMiB: config.vramCellMiB, models, name: gpu.name, utilPct: gpu.utilPct, tempC: gpu.tempC,
+    kind: gpu.kind ?? 'vram', cellMiB: config.vramCellMiB, models, name: gpu.name, utilPct: gpu.utilPct, tempC: gpu.tempC,
   };
 }
 
@@ -104,17 +124,19 @@ export function measuredNeed(points, numCtx) {
 export function fitCheck({ model, numCtx, weightsMiB, kvMiB, measured, budget }) {
   const estimate = weightsMiB + (kvMiB ?? 0) + config.runtimeOverheadMiB;
   const needMiB = measured ?? estimate;
-  const availableMiB = budget ? Math.max(0, budget.totalMiB - budget.desktopMiB - config.safetyMarginMiB) : null;
+  const ram = budget?.kind === 'ram';
+  const availableMiB = budget ? Math.max(0, budget.totalMiB - budget.desktopMiB - (ram ? config.ramSafetyMarginMiB : config.safetyMarginMiB)) : null;
   const spillMiB = availableMiB == null ? null : Math.max(0, needMiB - availableMiB);
   return {
     model, numCtx, needMiB, weightsMiB, kvMiB, overheadMiB: config.runtimeOverheadMiB,
-    source: measured != null ? 'measured' : kvMiB != null ? 'estimated' : 'weights-only',
+    // RAM is elastic (Windows pages other things out), so a tight fit on a RAM pool warns and never blocks.
+    soft: ram, source: measured != null ? 'measured' : kvMiB != null ? 'estimated' : 'weights-only',
     availableMiB, spillMiB, fits: availableMiB == null ? null : spillMiB === 0,
     cells: { need: Math.ceil(needMiB / config.vramCellMiB), available: availableMiB == null ? null : Math.floor(availableMiB / config.vramCellMiB) },
   };
 }
 
-export function createGpuMonitor({ ollama, bus, query = queryNvidiaSmi, intervalMs = config.gpuPollMs }) {
+export function createGpuMonitor({ ollama, bus, query = createMemoryQuery(), intervalMs = config.gpuPollMs }) {
   let state = { gpu: null, loaded: [], budget: null, ollamaOk: null, at: 0 };
   let tagSizes = new Map();
   let timer;

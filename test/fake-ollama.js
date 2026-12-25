@@ -68,6 +68,23 @@ export async function startFakeOllama({ models = FAKE_MODELS, tokenMs = 0 } = {}
         if (knobs.loadDelayMs) { setTimeout(() => { loaded.set(model, json.options?.num_ctx ?? 2048); send(200, { model, done: true, done_reason: 'load' }); }, knobs.loadDelayMs); return; }
         loaded.set(model, json.options?.num_ctx ?? 2048);
         return send(200, { model, done: true, done_reason: 'load' });
+      case '/api/pull': {
+        res.writeHead(200, { 'content-type': 'application/x-ndjson' });
+        const say = (o) => res.write(JSON.stringify(o) + '\n');
+        say({ status: 'pulling manifest' });
+        if (knobs.pullError) { say({ error: knobs.pullError }); return res.end(); }
+        const total = 4 * GiB;
+        let i = 0;
+        const step = () => {
+          if (res.destroyed) return;
+          if (i < 4) { say({ status: 'pulling abc123def456', digest: 'sha256:abc', total, completed: (total / 4) * ++i }); return setTimeout(step, knobs.pullStepMs ?? 0); }
+          FAKE[model] = { size: total, behavior: 'chat' };
+          say({ status: 'verifying sha256 digest' });
+          say({ status: 'success' });
+          res.end();
+        };
+        return step();
+      }
       case '/api/chat': return chat(req, res, json, known, loaded);
       default: return send(404, { error: 'no route' });
     }

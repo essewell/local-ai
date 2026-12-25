@@ -1,8 +1,7 @@
 // Errors say what happened and what to do next, with the recovery as a real control.
-import { html, useState } from '../../vendor/preact-htm.js';
+import { html } from '../../vendor/preact-htm.js';
 import { Icon } from './icons.js';
 import { Button } from './button.js';
-import { toast } from '../store.js';
 
 const TITLES = {
   OLLAMA_DOWN: "Ollama isn't answering",
@@ -13,30 +12,12 @@ const TITLES = {
   BAD_TOOL_CALLS: 'Fumbled the tools',
   GPU_PAUSED: 'The GPU is freed',
   APP_DOWN: "Can't reach SpudDeck",
+  SETUP: "That didn't work",
   INTERRUPTED: 'Interrupted',
   APP_CLOSED: 'Interrupted',
   INVALID: 'Not quite',
   NOT_RUNNING: 'Already finished',
 };
-
-function CopyCommand({ cmd }) {
-  const [done, setDone] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(cmd);
-      setDone(true);
-      setTimeout(() => setDone(false), 1600);
-    } catch {
-      toast({ tone: 'danger', title: "Couldn't copy", body: 'Select the command and copy it by hand.' });
-    }
-  };
-  return html`<div class="cmd">
-    <code>${cmd}</code>
-    <button type="button" class="btn btn-quiet btn-sm" onClick=${copy}>
-      <${Icon} name=${done ? 'check' : 'copy'} />${done ? 'Copied' : 'Copy'}
-    </button>
-  </div>`;
-}
 
 export function ErrorCard({ error, onRetry, onCastAnyway, onResume, onFree, live = false, compact = false }) {
   if (!error) return null;
@@ -55,7 +36,7 @@ export function ErrorCard({ error, onRetry, onCastAnyway, onResume, onFree, live
       if (onCastAnyway) actions.push(html`<${Button} size="sm" variant="danger" onClick=${onCastAnyway}>Cast anyway</${Button}>`);
       break;
     case 'MODEL_MISSING':
-      extra = html`<${CopyCommand} cmd=${`ollama pull ${model ?? '<model>'}`} />`;
+      actions.push(html`<${Button} size="sm" href="/setup">Get a model</${Button}>`);
       actions.push(html`<${Button} size="sm" href="/agents">Pick another model</${Button}>`);
       break;
     case 'OUT_OF_MEMORY':

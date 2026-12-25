@@ -82,6 +82,16 @@ export const config = {
   dbBusyTimeoutMs: 3000,
   agentFieldMax: { name: 40, tagline: 80, personality: 1200 }, // characters
   maxBodyBytes: 1 * MIB,
+
+  // First run and computers without a big graphics card.
+  minVramMiB: 5500, // an NVIDIA card smaller than this is shared with system RAM, so the pool shows RAM instead
+  ramSafetyMarginMiB: 1024,
+  ollamaInstallerUrl: set('OLLAMA_INSTALLER_URL') ?? 'https://ollama.com/download/OllamaSetup.exe',
+  ollamaInstallWaitMs: 15 * 60_000,
+  ollamaStartWaitMs: 60_000,
+  ollamaWaitPollMs: 1500,
+  setupNumCtx: 4096,
+  setupSpeedPredict: 48,
   sseHeartbeatMs: 15_000,
 };
 

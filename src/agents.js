@@ -76,14 +76,14 @@ export function createAgents({ db }) {
       return { deleted: true };
     },
     // First launch only: seed the lineup against whatever models are actually installed.
-    seed(installed) {
+    seed(installed, { prefer, maxCtx } = {}) {
       if (db.get('SELECT COUNT(*) AS n FROM agents').n > 0) return 0;
       const chat = installed.filter((m) => !m.embedOnly).map((m) => m.name);
       if (!chat.length) return 0;
       STARTERS.forEach((s, i) => {
-        const model = s.models.find((m) => chat.includes(m)) ?? chat[i % chat.length];
+        const model = prefer ?? s.models.find((m) => chat.includes(m)) ?? chat[i % chat.length];
         const { models, ...rest } = s;
-        this.create({ ...rest, model, avatar_seed: `starter-${i}` });
+        this.create({ ...rest, model, num_ctx: Math.min(rest.num_ctx, maxCtx ?? rest.num_ctx), avatar_seed: `starter-${i}` });
       });
       return STARTERS.length;
     },

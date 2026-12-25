@@ -18,11 +18,13 @@ export function ManaPool({ budget, queue, loaded = [], preview = null }) {
   const w = budget ? budget.weightsMiB / GB : 0;
   const c = budget ? budget.contextMiB / GB : 0;
   const segs = [['desk', 0, d], ['weights', d, d + w], ['context', d + w, d + w + c]];
+  const ram = budget?.kind === 'ram';
+  const what = ram ? 'memory' : 'VRAM';
   const model = budget?.models?.[0];
   const ctxLen = loaded.find((m) => m.name === model?.name)?.context_length ?? model?.contextLength;
   const label = budget
-    ? `${gb(budget.totalMiB)} GB of VRAM: desktop and other apps ${gb(budget.desktopMiB)} GB, weights ${gb(budget.weightsMiB)} GB, context ${gb(budget.contextMiB)} GB, free ${gb(budget.freeMiB)} GB.`
-    : 'No VRAM reading available.';
+    ? `${gb(budget.totalMiB)} GB of ${what}: desktop and other apps ${gb(budget.desktopMiB)} GB, weights ${gb(budget.weightsMiB)} GB, context ${gb(budget.contextMiB)} GB, free ${gb(budget.freeMiB)} GB.`
+    : 'No memory reading available.';
   const waiting = queue?.pending?.length ?? 0;
 
   // "If cast" ghosts: the model would load right after the desktop's share (whatever Ollama holds now is swapped out).
@@ -38,7 +40,7 @@ export function ManaPool({ budget, queue, loaded = [], preview = null }) {
 
   return html`<section class="panel pool-panel" aria-labelledby="pool-h">
     <h2 id="pool-h">Mana pool</h2>
-    <p class="sub">${budget ? `${shortGpu(budget.name)} · ${gb(budget.totalMiB)} GB · 1 pip = 1 GB` : 'Waiting for a VRAM reading'}</p>
+    <p class="sub">${budget ? `${shortGpu(budget.name)} · ${gb(budget.totalMiB)} GB · 1 pip = 1 GB` : 'Waiting for a memory reading'}</p>
     <div class=${`pool ${budget ? '' : 'pool-blank'}`} role="img" aria-label=${label}>
       ${Array.from({ length: pips }, (_, i) => html`<span class="pip">
         ${[...segs, ...(ghost?.segs ?? [])].map(([k, a, b]) => {
@@ -57,10 +59,10 @@ export function ManaPool({ budget, queue, loaded = [], preview = null }) {
       <div><dt><i class="key key-weights"></i>Weights${model ? html` · <code>${model.name}</code>` : ''}</dt><dd>${gb(budget.weightsMiB)} GB</dd></div>
       <div><dt><i class="key key-context"></i>Context${ctxLen ? ` · ${ctxK(ctxLen)}` : ''}</dt><dd>${gb(budget.contextMiB)} GB</dd></div>
       <div class="legend-free"><dt><i class="key key-free"></i>Free</dt><dd>${gb(budget.freeMiB)} GB</dd></div>
-    </dl>` : html`<p class="note">nvidia-smi hasn't answered yet, so the pool is unknown. Casting still works; fit checks can't warn you.</p>`}
+    </dl>` : html`<p class="note">Your graphics card hasn't answered yet, so the pool is unknown. Casting still works; fit checks can't warn you.</p>`}
     <div class="pool-foot">
-      <span>GPU queue: ${queue?.paused ? 'paused' : queue?.current ? '1 running' : 'idle'}${waiting ? ` · ${waiting} waiting` : ''}</span>
-      ${budget ? html`<span>${budget.utilPct}% busy · ${budget.tempC}°C</span>` : null}
+      <span>${ram ? 'Running on your processor · queue' : 'GPU queue'}: ${queue?.paused ? 'paused' : queue?.current ? '1 running' : 'idle'}${waiting ? ` · ${waiting} waiting` : ''}</span>
+      ${budget ? html`<span>${ram ? '' : `${budget.utilPct}% busy · ${budget.tempC}°C`}</span>` : null}
     </div>
   </section>`;
 }
