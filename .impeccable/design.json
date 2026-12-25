@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-22T00:00:00Z",
-  "title": "Design System: local-ai",
+  "title": "Design System: SpudDeck",
   "extensions": {
     "colorMeta": {
       "ground": { "role": "neutral", "displayName": "Card-Black Ground", "canonical": "#17130f", "tonalRamp": ["#0d0a08", "#17130f", "#1f1a14", "#28211a", "#31291f", "#4c4032", "#766d60", "#a69d8d"] },
@@ -115,7 +115,7 @@
   ],
   "narrative": {
     "northStar": "The Foil Deck",
-    "overview": "local-ai is a card table. Agents are playable cards, and the 12 GB of VRAM is a mana pool that every card draws from. The ground is warm card-black felt, panels are raised sleeves of slightly lighter brown-black, and the only saturated things are foil gold (mana, selection, the one primary action) and sleeve teal (live state, context, focus). It is built to stay open on a second monitor in a dim room, so it is dark, low-glare, and quiet while idle.\n\nDensity is high but legible. One screen shows the live run, the pool, the queue, and the whole hand of cards at once, and type scales with the viewport so ultrawide and 4K screens never get tiny fixed-pixel text. Data is honest: every number comes from a measurement or is marked as an estimate.\n\nThe system rejects the grey chat column with a GPU stat panel bolted on. Hardware is the protagonist, so VRAM appears as pips on the pool and on every card's cost row instead of as a bare percentage.",
+    "overview": "SpudDeck is a card table. Agents are playable cards, and the 12 GB of VRAM is a mana pool that every card draws from. The ground is warm card-black felt, panels are raised sleeves of slightly lighter brown-black, and the only saturated things are foil gold (mana, selection, the one primary action) and sleeve teal (live state, context, focus). It is built to stay open on a second monitor in a dim room, so it is dark, low-glare, and quiet while idle.\n\nDensity is high but legible. One screen shows the live run, the pool, the queue, and the whole hand of cards at once, and type scales with the viewport so ultrawide and 4K screens never get tiny fixed-pixel text. Data is honest: every number comes from a measurement or is marked as an estimate.\n\nThe system rejects the grey chat column with a GPU stat panel bolted on. Hardware is the protagonist, so VRAM appears as pips on the pool and on every card's cost row instead of as a bare percentage.",
     "keyCharacteristics": [
       "Warm brown-black surfaces, never neutral or blue-grey.",
       "Gold means mana and the one primary action; teal means live and focus; red means spill or error.",

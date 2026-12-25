@@ -12,7 +12,7 @@ const TITLES = {
   STREAM_CUT: 'Stream cut off',
   BAD_TOOL_CALLS: 'Fumbled the tools',
   GPU_PAUSED: 'The GPU is freed',
-  APP_DOWN: "Can't reach local-ai",
+  APP_DOWN: "Can't reach SpudDeck",
   INTERRUPTED: 'Interrupted',
   APP_CLOSED: 'Interrupted',
   INVALID: 'Not quite',

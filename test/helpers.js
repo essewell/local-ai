@@ -6,8 +6,8 @@ import { startFakeOllama } from './fake-ollama.js';
 
 export async function boot({ gpuUsedMiB = 1500 } = {}) {
   const fake = await startFakeOllama();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'local-ai-test-'));
-  process.env.LOCAL_AI_FAKE_GPU = `12282,${gpuUsedMiB}`;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'spuddeck-test-'));
+  process.env.SPUDDECK_FAKE_GPU = `12282,${gpuUsedMiB}`;
   const { createApp } = await import('../src/app.js');
   const { createOllama } = await import('../src/ollama.js');
   const { openDb } = await import('../src/db.js');

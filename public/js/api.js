@@ -16,7 +16,7 @@ async function request(method, path, body) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError({ code: 'APP_DOWN', message: "Can't reach the local-ai server. Is it still running? Restart it with npm start." });
+    throw new ApiError({ code: 'APP_DOWN', message: "Can't reach the SpudDeck server. Is it still running? Restart it with npm start." });
   }
   let json = null;
   try { json = await res.json(); } catch { /* non-JSON body handled below */ }

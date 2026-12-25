@@ -1,4 +1,5 @@
 // The shell: top bar, router, global banners, toasts, keyboard shortcuts, sound toggle.
+import './migrate.js';
 import { html, render, useState, useEffect, useRef, useErrorBoundary } from '../vendor/preact-htm.js';
 import { api } from './api.js';
 import { connect, useStore } from './store.js';
@@ -29,13 +30,13 @@ export const ROUTES = [
 const routeFor = (path) => ROUTES.find((r) => r.path === path) ?? (path === '/table' ? ROUTES[0] : null);
 
 function Logo() {
-  return html`<a class="logo" href="/" aria-label="local-ai, back to the table">
+  return html`<a class="logo" href="/" aria-label="SpudDeck, back to the table">
     <svg viewBox="0 0 28 28" aria-hidden="true" focusable="false">
       <rect x="9.5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="var(--gold-d)" stroke-width="1.6" />
       <rect x="4.5" y="6.5" width="14" height="19" rx="2.5" fill="var(--s1)" stroke="var(--gold)" stroke-width="1.6" />
       <circle cx="11.5" cy="16" r="2.6" fill="var(--gold)" />
     </svg>
-    <span>local-ai</span>
+    <span>SpudDeck</span>
   </a>`;
 }
 
@@ -106,7 +107,7 @@ function Banners() {
   return html`<div class="banners">
     ${conn === 'reconnecting' ? html`<div class="banner banner-teal" role="status">
       <span class="spinner" aria-hidden="true"></span>
-      <p><b>Reconnecting to local-ai…</b> Live numbers are paused until the server answers again.</p>
+      <p><b>Reconnecting to SpudDeck…</b> Live numbers are paused until the server answers again.</p>
     </div>` : null}
     ${down ? html`<div class="banner banner-danger" role="alert">
       <${Icon} name="alert" />
@@ -165,7 +166,7 @@ function App() {
   const first = useRef(true);
 
   useEffect(() => {
-    document.title = route && route.path !== '/' ? `${route.label} · local-ai` : 'local-ai';
+    document.title = route && route.path !== '/' ? `${route.label} · SpudDeck` : 'SpudDeck';
     if (first.current) { first.current = false; return; }
     main.current?.focus({ preventScroll: true });
   }, [path]);

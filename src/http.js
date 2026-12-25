@@ -63,7 +63,7 @@ export function createHandler({ router, publicDir = config.publicDir, getPort })
         const out = await fn({ query: Object.fromEntries(url.searchParams), body, req, res });
         if (out !== undefined && !res.headersSent) send(200, out);
       } catch (e) {
-        const err = e instanceof LabError ? e : new LabError('INTERNAL', 'Something broke inside local-ai. Check the server console.', 500);
+        const err = e instanceof LabError ? e : new LabError('INTERNAL', 'Something broke inside SpudDeck. Check the server console.', 500);
         if (!(e instanceof LabError)) console.error(e);
         if (!res.headersSent) send(err.status, { error: err.toJSON() });
         else res.end();

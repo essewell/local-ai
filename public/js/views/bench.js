@@ -19,8 +19,8 @@ const FALLBACK_MARGIN_MIB = 400;                    // config.safetyMarginMiB, u
 const CARD_FALLBACK_MIB = 12 * 1024;                // the 12 GB hand limit when nvidia-smi has no reading
 const PREVIEW_CTX = 8192;                           // the default agent context: what "On the cards" prices
 const REFRESH_DEBOUNCE_MS = 400;
-const PICK_KEY = 'local-ai:bench-models';
-const SIZES_KEY = 'local-ai:bench-sizes';
+const PICK_KEY = 'spuddeck:bench-models';
+const SIZES_KEY = 'spuddeck:bench-sizes';
 const HISTORY_ROW_LIMIT = 500;                      // GET /api/bench returns at most this many rows
 const DEAL_ID = 'bench-deal';
 

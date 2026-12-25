@@ -12,11 +12,13 @@ A zero-dependency Node 24 server (node:http, node:sqlite, node --test) plus a br
 
 ## Users
 
-One person on their own Windows gaming PC with a 12 GB card (built and measured on an RTX 4070 SUPER). They leave the app open on a second monitor (ultrawide or 4K) and poke at local models for fun: making agents with personalities, pitting models against each other, and watching what their own card can do.
+Someone who has never opened a terminal, on their own Windows computer, which may have no graphics card. They want to chat with a model that runs on their machine. People who like to tinker get the rest: agents, arena, experiments, bench.
+
+Today's build is still the earlier one: it needs Node and Ollama set up by hand and is at its best on a 12 GB NVIDIA card.
 
 ## Product Purpose
 
-A local agent lab, for fun and experiments only and never for real workflows. Success: they run one command, pick an agent, watch it do something entertaining on their own GPU, run an arena match, and frees the card for gaming in one click.
+Install a normal Windows app, get a Gemma model that suits the computer, and chat with a card. If someone gets stuck, that is a bug.
 
 ## Positioning
 
@@ -33,12 +35,13 @@ The 12 GB VRAM ceiling is the game board, not a footnote. Every load passes a fi
 
 - Agent roster (name, personality, model, context size, tools, generated avatar); live run view with streaming, tool calls, tokens/sec, context fill, stop, and replay; Arena (A/B, run one after the other, vote, running score); Experiments (debate, small game, co-write, with turn and token caps); Model bench (measured speed and VRAM at several context sizes, kept as history); Sandbox (one workspace folder, diffs, undo).
 - Hard limits: 12 GB VRAM, one loaded model by default. Server binds 127.0.0.1 only. The workspace boundary is enforced in code. No shell tool and no network tool by default. Model output is untrusted when rendered.
-- Out of scope: email, calendars, chat apps, work repos, trading, paid model APIs.
+- Out of scope: email, calendars, chat apps, paid model APIs.
 - Optional later: a llama.cpp backend for Qwen3.6 35B-A3B with CPU offload (not built).
 
 ## Brand Commitments
 
-- Name: local-ai (working name).
+- Name: SpudDeck.
+- The card and mana look is the identity; keep it.
 - A toy lab you want to leave open, not an admin template. Sound only if it's off by default.
 - Rendering must stay light so the UI never competes with the model for the GPU.
 

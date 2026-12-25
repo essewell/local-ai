@@ -5,7 +5,7 @@ primary_target: "public/index.html"
 related_targets: []
 ---
 
-Scope: the whole local-ai app (one page, client-routed views: Table/Run, Agents, Arena, Experiments, Bench, Sandbox, Replays). Mode: Operate.
+Scope: the whole SpudDeck app (one page, client-routed views: Table/Run, Agents, Arena, Experiments, Bench, Sandbox, Replays). Mode: Operate.
 
 Audience and job: one person at their second monitor (3440x1440 or 4K) in a dim gaming room, playing with local models. Jobs: pick an agent and watch it run, A/B two contenders and vote, set up capped multi-agent experiments, bench models on their card, inspect and undo sandbox edits, free the GPU for gaming in one click.
 
@@ -19,7 +19,7 @@ OWN-WORLD: Warm card-black table #17130f with raised panels #1f1a14 / #28211a an
 
 STORY: He sees immediately what's on the GPU, how full the mana pool is, and which cards he can afford. He casts a card with a prompt and watches the run stream with tool calls, speed, and context fill. He queues an arena match or experiment and sees it waiting on deck. When he wants to game, he hits Free the GPU and watches the pool drain to the desktop's share.
 
-FIRST VIEWPORT: Top bar: local-ai mark, section tabs, live model plus tok/s, and gold "Free the GPU". Main grid: the live run panel (agent header, Stop, streamed text, tool-call rows, facts column with context meter, speed, output, caps, tools) takes the large left cell. The right column holds the Mana pool (12 pips at 1 GB each, legend: desktop, weights, context, free), then On deck, alerts, and Replays. The hand of agent cards runs along the bottom; the active card is raised and gold-edged, and unaffordable cards show their cost in danger red. Primary action: cast the selected card from the prompt bar at the top of the run panel.
+FIRST VIEWPORT: Top bar: SpudDeck mark, section tabs, live model plus tok/s, and gold "Free the GPU". Main grid: the live run panel (agent header, Stop, streamed text, tool-call rows, facts column with context meter, speed, output, caps, tools) takes the large left cell. The right column holds the Mana pool (12 pips at 1 GB each, legend: desktop, weights, context, free), then On deck, alerts, and Replays. The hand of agent cards runs along the bottom; the active card is raised and gold-edged, and unaffordable cards show their cost in danger red. Primary action: cast the selected card from the prompt bar at the top of the run panel.
 
 FORM: Collectible trading-card game (position 1 on my ordered list, IMPECCABLE'S PICK; chosen over the assigned Barn Night). seed:027701ef6f4094d5. Signature move: the mana pool and mana-cost pips, driven by live VRAM; pips fill gold as weights load, teal as context grows, and drain on free. Motion grammar: cards lift on hover and focus, a cast card slides up, pips fill left to right with an exponential ease-out; everything still under reduced motion.
 

@@ -45,10 +45,17 @@ CREATE INDEX IF NOT EXISTS idx_fv_path ON file_versions(path, created_at);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
+// A database made under the app's old name stays where it is and keeps being used.
+function dbFile(dataDir) {
+  const current = path.join(dataDir, 'spuddeck.db');
+  const old = path.join(dataDir, 'local-ai.db');
+  return !fs.existsSync(current) && fs.existsSync(old) ? old : current;
+}
+
 export function openDb(dataDir) {
   const memory = dataDir === ':memory:';
   if (!memory) fs.mkdirSync(dataDir, { recursive: true });
-  const db = new DatabaseSync(memory ? ':memory:' : path.join(dataDir, 'local-ai.db'));
+  const db = new DatabaseSync(memory ? ':memory:' : dbFile(dataDir));
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA busy_timeout = ${config.dbBusyTimeoutMs};`);
   db.exec(SCHEMA);
   // Added later: existing databases get the columns, old rows stay NULL and are computed on read.
