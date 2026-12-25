@@ -9,6 +9,11 @@ Make it look good on a small screen, use real words instead of placeholder text,
 // What the preview frame may do: run its own inline code, and nothing that leaves it.
 export const PAGE_CSP = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 
+// The policy above doesn't cover WebRTC, so it is removed before the page's own code runs.
+// shortcut: a page determined to could get it back from a child frame; Electron can refuse WebRTC outright if that matters.
+const NO_WEBRTC = '<script>for (const k of ["RTCPeerConnection","webkitRTCPeerConnection"]) delete window[k];</script>';
+export const lockPage = (html) => html.replace(/^(\s*<!doctype[^>]*>)?/i, (doctype) => doctype + NO_WEBRTC);
+
 export function extractHtml(text) {
   const fenced = /```(?:html)?[ \t]*\n([\s\S]*?)(?:\n```|$)/i.exec(text);
   const body = fenced ? fenced[1] : text;
@@ -57,7 +62,7 @@ export function createPages({ db, bus, queue, runs, agents }) {
     html(id) {
       const html = extractHtml(one(id).output);
       if (!html) throw Err.notFound('A finished page');
-      return html;
+      return lockPage(html);
     },
   };
 }

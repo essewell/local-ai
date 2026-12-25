@@ -98,3 +98,14 @@ test('the Ollama installer is opened only when its signature checks out', async 
     fs.rmSync(good.opened);
   } finally { delete process.env.SPUDDECK_OLLAMA_APP; srv.close(); }
 });
+
+test('a card that is slow to answer at startup is asked again, a missing one is not', async () => {
+  const { createMemoryQuery } = await import('../src/gpu.js');
+  let calls = 0;
+  const slow = createMemoryQuery(async () => (++calls < 3 ? { ok: false, retry: true } : { ok: true, totalMiB: 12282 }), async () => ({ ok: true, kind: 'ram' }));
+  assert.equal((await slow()).kind, undefined);
+  await slow();
+  assert.equal((await slow()).totalMiB, 12282);
+  const none = createMemoryQuery(async () => ({ ok: false, retry: false }), async () => ({ ok: true, kind: 'ram' }));
+  assert.equal((await none()).kind, 'ram');
+});

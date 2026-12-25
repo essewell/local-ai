@@ -43,7 +43,7 @@ That's a bug. [Tell us what happened](https://github.com/essewell/local-ai/issue
 
 - The app listens on **your computer only** (127.0.0.1) and refuses requests from web pages you visit.
 - Cards can only touch the `workspace` folder. They have **no way to run programs or reach the internet**.
-- What a model writes is shown as plain text and never run. The one exception is Page Maker, whose pages run in a sandboxed frame that can't reach the app, your files or the internet.
+- What a model writes is shown as plain text and never run. The one exception is Page Maker, whose pages run in a sandboxed frame that can't reach the app or your files, with web requests blocked.
 
 ## For developers
 

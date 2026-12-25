@@ -71,7 +71,7 @@ export function createRuns({ db, bus, queue, ollama, sandbox, agents, models, me
   // shortcut: two replies to the same turn share the earlier history but see each other if sent in turn; fine for one person.
   const turnsUpTo = (run) => {
     const thread = run.thread_id ?? run.id;
-    return db.all(`SELECT id, prompt, output FROM runs WHERE (id = ? OR thread_id = ?) AND created_at <= ? ORDER BY created_at`, thread, thread, run.created_at);
+    return db.all(`SELECT id, prompt, output FROM runs WHERE (id = ? OR thread_id = ?) AND created_at <= ? AND status NOT IN ('failed', 'interrupted') ORDER BY created_at`, thread, thread, run.created_at);
   };
 
   // Newest turns first until the context is spoken for, leaving room for the answer.

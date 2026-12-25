@@ -68,12 +68,14 @@ export function createExperiments({ db, bus, runs, agents, queue, sandbox }) {
     return { runId, text: res.text.trim(), tokens: res.totals.tokensOut };
   }
 
-  async function secondTry(id, n, agent, prompt, board, cfg) {
+  async function secondTry(id, n, agent, prompt, board, cfg, room) {
     const free = board.flatMap((c, i) => (c ? [] : [i + 1]));
     const format = { type: 'object', properties: { move: { type: 'integer', enum: free } }, required: ['move'] };
     const ask = `${prompt}\nThe free squares are ${free.join(', ')}. Answer as JSON: {"move": <number>}.`;
-    const { text } = await turn(id, n, { ...agent, tools: '[]' }, ask, cfg.allowSpill, 32, format);
-    try { const { move } = JSON.parse(text); return free.includes(move) ? move : null; } catch { return null; }
+    const out = await turn(id, n, { ...agent, tools: '[]' }, ask, cfg.allowSpill, Math.min(32, room), format);
+    let move = null;
+    try { move = JSON.parse(out.text).move; } catch { /* still a foul */ }
+    return { move: free.includes(move) ? move : null, tokens: out.tokens ?? 0 };
   }
 
   async function loop(id, kind, cast, cfg) {
@@ -111,8 +113,10 @@ export function createExperiments({ db, bus, runs, agents, queue, sandbox }) {
         const mark = n % 2 === 1 ? 'X' : 'O';
         let move = ticTacToe.parseMove(out.text.match(/MOVE:\s*(\d)/i)?.[1] ?? out.text, board);
         // Small models often name a taken square. Ask once more with the answer held to the free ones.
-        if (!move && !live.get(id)?.stopped) {
-          move = await secondTry(id, n, agent, prompt, board, cfg).catch((e) => { if (e.code !== 'STOPPED') throw e; return null; });
+        if (!move && !live.get(id)?.stopped && tokens < cfg.maxTokens) {
+          const again = await secondTry(id, n, agent, prompt, board, cfg, cfg.maxTokens - tokens).catch((e) => { if (e.code !== 'STOPPED') throw e; return null; });
+          tokens += again?.tokens ?? 0;
+          move = again?.move ?? null;
           if (move) entry.retried = true;
         }
         // Still nothing legal forfeits the turn: the referee places nothing, the game moves on.

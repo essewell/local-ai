@@ -85,6 +85,7 @@ export const config = {
   maxBodyBytes: 1 * MIB,
 
   // First run and computers without a big graphics card.
+  nvidiaSmiTries: 5,
   minVramMiB: 5500, // an NVIDIA card smaller than this is shared with system RAM, so the pool shows RAM instead
   ramSafetyMarginMiB: 1024,
   ollamaInstallerUrl: set('OLLAMA_INSTALLER_URL') ?? 'https://ollama.com/download/OllamaSetup.exe',
