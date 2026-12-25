@@ -1,0 +1,37 @@
+/* Page Maker: asking on the left, the easel on the right. */
+.maker { flex: 1; min-height: 0; display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: var(--sp-5); padding: var(--sp-5); }
+.maker-side { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-5); min-height: 0; overflow-y: auto; }
+.maker-side h1 { font-size: 2rem; }
+.maker-side h2 { font-size: var(--t-h3); margin-top: var(--sp-3); }
+.maker-form { display: grid; gap: var(--sp-3); }
+.maker-form textarea { width: 100%; resize: vertical; padding: var(--sp-3); border-radius: var(--r-btn); border: 1px solid var(--line2); background: var(--bg); color: var(--bone); }
+.maker-form textarea:focus-visible { outline: 2px solid var(--teal-l); outline-offset: 2px; }
+.maker-form .row { margin-top: 0; }
+.maker-ideas, .maker-list { display: grid; gap: var(--sp-2); }
+.maker-ideas button, .maker-list button {
+  width: 100%; text-align: left; background: none; color: var(--bone); border-radius: var(--r-btn); padding: var(--sp-2) var(--sp-3); cursor: pointer; font-size: var(--t-md);
+}
+.maker-ideas button { border: 1px dashed var(--line2); color: var(--mute); }
+.maker-ideas button:hover { border-color: var(--gold-d); color: var(--bone); }
+.maker-list button { border: 1px solid var(--line); display: flex; justify-content: space-between; gap: var(--sp-2); overflow-wrap: anywhere; }
+.maker-list button:hover { border-color: var(--mute); }
+.maker-list button[aria-current='true'] { border-color: var(--teal); background: var(--teal-wash); }
+.maker-list small { color: var(--mute); }
+
+.maker-stage { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.maker-bar { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--line); }
+.maker-bar h2 { flex: 1; min-width: 0; font-size: var(--t-h3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The page brings its own colours; white is what a browser would give it. */
+.maker-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+.maker-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--sp-2); text-align: center; padding: var(--sp-6); color: var(--mute); }
+.maker-empty p { max-width: 30rem; }
+.maker-empty h2 { color: var(--bone); }
+.maker-writing { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--sp-3); padding: var(--sp-5); }
+.maker-writing p { display: flex; align-items: center; gap: var(--sp-3); }
+.maker-writing pre { max-height: 60%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--t-xs) / 1.6 var(--mono); color: var(--mute); }
+
+@media (max-width: 62rem) {
+  .maker { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .maker-side { overflow: visible; }
+  .maker-stage { min-height: 70vh; }
+}

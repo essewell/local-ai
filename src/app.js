@@ -16,6 +16,7 @@ import { createExperiments } from './experiments.js';
 import { createBench } from './bench.js';
 import { createSetup } from './setup.js';
 import { createMemory } from './memory.js';
+import { createPages, PAGE_CSP } from './pages.js';
 import { createRouter, createHandler, sseRoute } from './http.js';
 import { TOOL_NAMES } from './tools.js';
 
@@ -30,6 +31,7 @@ export function createApp(overrides = {}) {
   const agents = createAgents({ db });
   const memory = createMemory({ db, ollama, queue, agents });
   const runs = createRuns({ db, bus, queue, ollama, sandbox, agents, models, memory });
+  const pages = createPages({ db, bus, queue, runs, agents });
   const arena = createArena({ db, bus, runs, agents, queue });
   const experiments = createExperiments({ db, bus, runs, agents, queue, sandbox });
   const bench = createBench({ db, bus, queue, ollama, models, gpu });
@@ -68,6 +70,14 @@ export function createApp(overrides = {}) {
   r.get('/api/run', ({ query }) => runs.get(need(query.id, 'id')));
   r.post('/api/runs', ({ body }) => runs.start(body));
   r.post('/api/runs/stop', ({ query }) => runs.stop(need(query.id, 'id')));
+  r.get('/api/pages', () => pages.list());
+  r.post('/api/pages', ({ body }) => pages.make(body));
+  // The one route that serves model-written HTML: its own policy, stricter than the app's, and framed only by the app.
+  r.get('/api/page', ({ query, res }) => {
+    const html = pages.html(need(query.id, 'id'));
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': PAGE_CSP, 'x-frame-options': 'SAMEORIGIN', 'cache-control': 'no-store' });
+    res.end(html);
+  });
   r.get('/api/memories', ({ query }) => memory.list(need(query.agent, 'agent')));
   r.post('/api/memories', ({ body }) => memory.add(need(body.agentId, 'agentId'), body.text));
   r.post('/api/memories/delete', ({ query }) => memory.remove(need(query.id, 'id')));

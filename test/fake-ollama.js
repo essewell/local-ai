@@ -106,6 +106,10 @@ export async function startFakeOllama({ models = FAKE_MODELS, tokenMs = 0 } = {}
       line({ message: { role: 'assistant', content: '' }, done: true, done_reason: 'length', prompt_eval_count: 40, prompt_eval_duration: 1e8, eval_count: 5, eval_duration: 1e8 });
       return res.end();
     }
+    if (json.messages[0]?.content.includes('web pages')) {
+      words('```html\n<!doctype html>\n<html><body style="font:2rem sans-serif;text-align:center">\n<h1>Potato party</h1>\n<button onclick="this.textContent=\'🥔 🎉\'">Press me</button>\n</body></html>\n```');
+      return done(40);
+    }
     if (behaviorOf(model) === 'oom') { line({ error: 'CUDA error: out of memory' }); return res.end(); }
     if (behaviorOf(model) === 'cut') { words('This answer will be cut'); return setTimeout(() => res.destroy(), 20); }
     if (behaviorOf(model) === 'slow') {

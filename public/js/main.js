@@ -18,10 +18,12 @@ import Bench from './views/bench.js';
 import Sandbox from './views/sandbox.js';
 import Replays from './views/replays.js';
 import Setup from './views/setup.js';
+import Pages from './views/pages.js';
 
 export const ROUTES = [
   { path: '/', label: 'Table', View: Table },
   { path: '/agents', label: 'Agents', View: Agents },
+  { path: '/pages', label: 'Page Maker', View: Pages },
   { path: '/arena', label: 'Arena', View: Arena },
   { path: '/experiments', label: 'Experiments', View: Experiments },
   { path: '/bench', label: 'Bench', View: Bench },
