@@ -500,3 +500,19 @@ fieldset.speed label:has(input:focus-visible) { outline: 2px solid var(--teal-l)
 .key-gweights { border: 2px solid var(--gold-hi); }
 .key-gcontext { border: 2px solid var(--teal-l); margin-left: -0.15rem; }
 .v-plan code { font-size: var(--t-md); color: var(--bone); }
+
+/* chat turns, the options drawer and what a card remembers */
+.turn { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-3); margin-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.options > summary { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-size: var(--t-sm); color: var(--mute); list-style: none; }
+.options > summary::-webkit-details-marker { display: none; }
+.options > summary:hover { color: var(--bone); }
+.options[open] { display: grid; gap: var(--sp-2); }
+.memory { display: grid; gap: var(--sp-3); }
+.memory-lines { display: grid; gap: var(--sp-2); }
+.memory-lines li { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--t-md); }
+.memory-lines li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.memory-add { display: flex; gap: var(--sp-2); }
+.memory-add input { flex: 1; min-width: 0; height: 2rem; padding: 0 var(--sp-3); border-radius: var(--r-btn); border: 1px solid var(--line2); background: transparent; color: var(--bone); }
+.memory-offers { display: grid; gap: var(--sp-2); }
+.memory .linkish { justify-self: start; font-size: var(--t-sm); }
+.memory p.note[role='status'] { display: flex; align-items: center; gap: var(--sp-2); }

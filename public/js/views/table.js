@@ -12,6 +12,7 @@ import { ManaPool, Meter, gb } from '../ui/mana.js';
 import { ErrorCard } from '../ui/error-card.js';
 import { PlanPickers, TokenEstimate, useModels, useStatusConfig, costText } from '../ui/cast-plan.js';
 import { RunStream, digest, useStickToBottom } from '../ui/run-stream.js';
+import { MemoryPanel } from '../ui/memory.js';
 
 const SELECTED_KEY = 'spuddeck:selected-agent';
 const ACTIVE = new Set(['queued', 'fit', 'loading', 'swapping', 'running']);
@@ -42,7 +43,7 @@ function useLiveRun() {
     if (cur.current.id !== id) cur.current = { id, ready: false, seqs: new Set(), buf: [] };
     setSt((s) => ({ ...s, loading: true }));
     try {
-      const { run, events } = await api.get(`/api/run?id=${encodeURIComponent(id)}`);
+      const { run, events, history } = await api.get(`/api/run?id=${encodeURIComponent(id)}`);
       const c = cur.current;
       if (c.id !== id) return;
       const buf = c.buf;
@@ -55,7 +56,7 @@ function useLiveRun() {
         for (const e of [...(s.run?.id === id ? s.events : []), ...events, ...buf]) bySeq.set(e.seq, e);
         const all = [...bySeq.values()].sort((x, y) => x.seq - y.seq);
         for (const e of all) c.seqs.add(e.seq);
-        return { run, events: all, loading: false, error: null };
+        return { run, events: all, history, loading: false, error: null };
       });
     } catch (error) {
       if (cur.current.id === id) setSt((s) => ({ ...s, loading: false, error }));
@@ -114,7 +115,7 @@ function runStatus(run, dg, queue) {
 
 const CHIP = {
   idle: ['Ready', 'quiet'], queued: ['On deck', 'gold'], fit: ['Checking fit', 'teal'], loading: ['Loading model', 'teal'],
-  swapping: ['Swapping models', 'teal'], running: ['Streaming', 'teal'], done: ['Done', 'quiet'], failed: ['Failed', 'danger'],
+  swapping: ['Swapping models', 'teal'], running: ['Writing', 'teal'], done: ['Done', 'quiet'], failed: ['Failed', 'danger'],
   stopped: ['Stopped', 'quiet'], interrupted: ['Interrupted', 'danger'],
 };
 
@@ -148,33 +149,32 @@ function Facts({ run, agent, dg, status, plan }) {
         <span class="v v-plan"><code>${plan.model}</code></span>
         <span class="fact-sub">${ctxK(plan.num_ctx)} ctx${plan.fit ? ` · ${costText(plan.fit)} of VRAM${plan.fit.fits === false ? `, ${gb(plan.fit.spillMiB)} GB spills` : ''}` : ''}</span>
       </${Fact}>` : null}
-      <${Fact} k="Context">
+      <${Fact} k="Chat memory used">
         <span class="v">${ctxUsed != null ? `${live && !dg.done ? '~' : ''}${fmt.format(ctxUsed)}` : '—'} <small>/ ${numCtx ? fmt.format(numCtx) : '—'}</small></span>
         <${Meter} value=${ctxUsed ?? 0} max=${numCtx ?? 1} label="Context used" tone=${ctxUsed && numCtx && ctxUsed / numCtx > 0.9 ? 'danger' : 'teal'} />
       </${Fact}>
       <${Fact} k="Speed">
-        <span class="v">${s?.tps ? s.tps.toFixed(1) : '—'} <small>tok/s${live && status === 'running' ? ' · live' : ''}</small></span>
-        ${dg.final?.promptTps ? html`<span class="fact-sub">Prompt read at ${fmt.format(Math.round(dg.final.promptTps))} tok/s</span>` : null}
+        <span class="v">${s?.tps ? s.tps.toFixed(1) : '—'} <small>tokens a second${live && status === 'running' ? ' · live' : ''}</small></span>
       </${Fact}>
-      <${Fact} k="Output">
+      <${Fact} k="Reply length">
         <span class="v">${s?.tokensOut != null ? fmt.format(s.tokensOut) : '—'} <small>tokens${elapsed ? ` · ${elapsed.toFixed(1)} s` : ''}</small></span>
       </${Fact}>
       <div class="fact-pair">
-      <${Fact} k="Load">
-        <span class="v">${dg.load ? (dg.load.warm ? 'Warm' : 'Cold') : '—'} <small>${dg.load ? (dg.load.warm ? 'resident' : `${(dg.load.loadMs / 1000).toFixed(1)} s`) : ''}</small></span>
+      <${Fact} k="Start">
+        <span class="v">${dg.load ? (dg.load.warm ? 'Ready' : `${(dg.load.loadMs / 1000).toFixed(1)} s`) : '—'} <small>${dg.load ? (dg.load.warm ? 'already loaded' : 'to load') : ''}</small></span>
         ${dg.load?.unloaded?.length ? html`<span class="fact-sub">Swapped out <code>${dg.load.unloaded.join(', ')}</code></span>` : null}
       </${Fact}>
-      <${Fact} k="Spill">
+      <${Fact} k="Overflow">
         ${spill == null ? html`<span class="v">—</span>` : spill > 0
-          ? html`<span class="v v-danger">${gb(spill)} GB <small>on CPU · slow</small></span>`
+          ? html`<span class="v v-danger">${gb(spill)} GB <small>on the processor · slow</small></span>`
           : html`<span class="v v-ok">None</span>`}
       </${Fact}>
       </div>
       <${Fact} k="Tools">
         <ul class="chips">
           ${tools.length ? tools.map((t) => html`<li class="chip"><code>${t}</code></li>`) : html`<li class="chip chip-none">no tools</li>`}
-          <li class="chip chip-off"><${Icon} name="lock" /><code>shell · off</code></li>
-          <li class="chip chip-off"><${Icon} name="lock" /><code>network · off</code></li>
+          <li class="chip chip-off"><${Icon} name="lock" /><code>no programs</code></li>
+          <li class="chip chip-off"><${Icon} name="lock" /><code>no internet</code></li>
         </ul>
       </${Fact}>
     </dl>
@@ -182,33 +182,38 @@ function Facts({ run, agent, dg, status, plan }) {
 }
 
 // ---- cast bar: prompt + fit check + overcast confirmation ----
-function CastBar({ agent, fitEntry, paused, onCast, castState, planner }) {
+function CastBar({ agent, fitEntry, paused, onCast, castState, planner, replying, onNewChat }) {
   const { text, setText, busy, error, overcast, setOvercast, clearError } = castState;
   const ref = useRef(null);
   const missing = fitEntry?.error?.code === 'MODEL_MISSING' ? fitEntry.error : null;
   const submit = (e) => { e.preventDefault(); onCast(false); };
   const onKey = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); onCast(false); } };
   const suggestion = suggestFor(agent);
-  return html`<form class="cast" onSubmit=${submit} aria-label="Cast the selected card">
+  const verb = replying ? 'Reply' : 'Cast';
+  return html`<form class="cast" onSubmit=${submit} aria-label=${replying ? 'Reply in this chat' : 'Cast the selected card'}>
     <div class="cast-head">
-      <label class="cast-label" for="prompt">Cast <b>${agent?.name ?? 'a card'}</b></label>
-      ${agent ? html`<${PlanPickers} agent=${agent} models=${planner.models} cfg=${planner.cfg} locked=${planner.locked} onPlan=${planner.onPlan} />` : null}
+      <label class="cast-label" for="prompt">${replying ? 'Reply to' : 'Cast'} <b>${agent?.name ?? 'a card'}</b></label>
+      ${replying ? html`<${Button} size="sm" icon="plus" onClick=${onNewChat}>New chat</${Button}>` : null}
     </div>
     ${planner.error ? html`<${ErrorCard} error=${planner.error} compact />` : null}
     <div class="cast-row">
       <div class="cast-input">
-        <textarea id="prompt" ref=${ref} rows="2" value=${text} placeholder=${`e.g. ${suggestion}`} disabled=${!agent}
+        <textarea id="prompt" ref=${ref} rows="2" value=${text} placeholder=${replying ? 'Say something back…' : `e.g. ${suggestion}`} disabled=${!agent}
           aria-keyshortcuts="/" aria-describedby="cast-hint"
           onInput=${(e) => { setText(e.currentTarget.value); if (error) clearError(); }} onKeyDown=${onKey}></textarea>
-        <${TokenEstimate} agent=${agent} text=${text} model=${planner.model} cfg=${planner.cfg} />
       </div>
       <div class="cast-go">
-        <${Button} type="submit" variant="gold" icon="cast" busy=${busy} disabled=${busy || !agent}>${busy ? 'Casting…' : 'Cast'}</${Button}>
+        <${Button} type="submit" variant="gold" icon="cast" busy=${busy} disabled=${busy || !agent}>${busy ? 'Sending…' : verb}</${Button}>
         <span id="cast-hint" class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
       </div>
     </div>
+    ${agent ? html`<details class="options">
+      <summary><${Icon} name="chevron" class="chev" />Model and memory options</summary>
+      <${PlanPickers} agent=${agent} models=${planner.models} cfg=${planner.cfg} locked=${planner.locked} onPlan=${planner.onPlan} />
+      <${TokenEstimate} agent=${agent} text=${text} model=${planner.model} cfg=${planner.cfg} />
+    </details>` : null}
     ${paused && !error ? html`<div class="cast-note">
-      <p>The GPU is freed for gaming, so casts wait until you resume the queue.</p>
+      <p>Your memory is freed for other things, so casts wait until you resume.</p>
       <${Button} size="sm" icon="resume" onClick=${resumeQueue}>Resume queue</${Button}>
     </div>` : null}
     ${missing && !error ? html`<${ErrorCard} error=${missing} compact />` : null}
@@ -242,7 +247,7 @@ function OnDeck({ queue }) {
       ${shown.map((j) => html`<li class=${j.now ? 'is-now' : ''}>
         <div class="deck-what">
           <span class="deck-label">${j.label}</span>
-          <small>${j.model ? html`<code>${j.model}</code> · ` : null}${j.now ? (j.phase === 'running' ? 'on the GPU now' : `${j.phase}…`) : j === items[1] ? 'next up' : 'waiting'}</small>
+          <small>${j.model ? html`<code>${j.model}</code> · ` : null}${j.now ? (j.phase === 'running' ? 'working now' : `${j.phase}…`) : j === items[1] ? 'next up' : 'waiting'}</small>
         </div>
         <${Button} size="sm" variant="stop" icon="stop" aria-label=${`Stop ${j.label}`} onClick=${() => stop(j)}>Stop</${Button}>
       </li>`)}
@@ -348,6 +353,11 @@ export default function Table() {
   const select = (a) => { setSelectedId(a.id); localStorage.setItem(SELECTED_KEY, a.id); setOvercast(null); setCastErr(null); setPlanErr(null); };
   const selectedFit = useFit(selected?.model, selected?.num_ctx);
 
+  // The chat on screen is what you reply to, unless a new chat was asked for. The server says to wait if it is still writing.
+  const [freshFrom, setFreshFrom] = useState(null);
+  const fresh = !!run && freshFrom === run.id;
+  const chatRunId = run && !fresh && run.kind === 'run' && run.agent_id === selected?.id ? run.id : null;
+
   const dg = useMemo(() => {
     const d = digest(liveRun.events);
     d.lastT = liveRun.events.length ? liveRun.events[liveRun.events.length - 1].t : 0;
@@ -397,9 +407,10 @@ export default function Table() {
     try {
       if (!allowSpill) {
         const fit = await checkFit(agent.model, agent.num_ctx);
-        if (fit.fits === false && !fit.soft) { setOvercast({ fit, agent, prompt }); return; }
+        if (fit.fits === false && !fit.soft) { setOvercast({ fit, agent, prompt, replyTo: 'replyTo' in opts ? opts.replyTo : chatRunId }); return; }
       }
-      const { runId } = await api.post('/api/runs', { agentId: agent.id, prompt, allowSpill });
+      const replyTo = 'replyTo' in opts ? opts.replyTo : chatRunId;
+      const { runId } = await api.post('/api/runs', { agentId: agent.id, prompt, allowSpill, replyTo: replyTo ?? undefined });
       play('cast');
       setOvercast(null);
       if (!opts.prompt) setText('');
@@ -418,15 +429,16 @@ export default function Table() {
     return () => document.removeEventListener('keydown', onEsc);
   }, [overcast, castErr]);
   // Overcast confirmation re-sends the same prompt the fit check was run for.
-  const onCast = (allowSpill) => (allowSpill && overcast ? cast(true, { agent: overcast.agent, prompt: overcast.prompt }) : cast(allowSpill));
-  const recast = (allowSpill) => run && cast(allowSpill, { agent: byId.get(run.agent_id) ?? selected, prompt: run.prompt });
+  const onCast = (allowSpill) => (allowSpill && overcast ? cast(true, { agent: overcast.agent, prompt: overcast.prompt, replyTo: overcast.replyTo }) : cast(allowSpill));
+  // Retrying a failed turn stays in its conversation by replying to the turn before it.
+  const recast = (allowSpill) => run && cast(allowSpill, { agent: byId.get(run.agent_id) ?? selected, prompt: run.prompt, replyTo: liveRun.history?.at(-1)?.id ?? null });
 
   const stop = async () => {
     try { await api.post(`/api/runs/stop?id=${encodeURIComponent(run.id)}`); } catch (e) { setCastErr(e); }
   };
 
   const header = shownAgent ?? (run ? { name: run.label ?? run.model, model: run.model, num_ctx: run.num_ctx, avatar_seed: run.id } : null);
-  const phaseText = { queued: 'On deck, waiting for the GPU…', fit: 'Checking it fits…', loading: 'Loading the model…', swapping: 'Swapping the last model out…' }[status];
+  const phaseText = { queued: 'On deck, waiting its turn…', fit: 'Checking it fits…', loading: 'Loading the model…', swapping: 'Swapping the last model out…' }[status];
 
   return html`<div class="table-grid">
     <section class="panel run" aria-labelledby="run-h">
@@ -440,17 +452,17 @@ export default function Table() {
         <${StateChip} status=${status} dg=${dg} />
         ${ACTIVE.has(status) ? html`<${Button} variant="stop" icon="stop" onClick=${stop}>Stop</${Button}>` : null}
       </header>
-      <${CastBar} agent=${selected} fitEntry=${selectedFit} paused=${queue?.paused} onCast=${onCast}
+      <${CastBar} replying=${!!chatRunId} onNewChat=${() => { setFreshFrom(run.id); document.getElementById('prompt')?.focus(); }} agent=${selected} fitEntry=${selectedFit} paused=${queue?.paused} onCast=${onCast}
         planner=${{ models, cfg, locked, onPlan, error: planErr, model: selModel }}
         castState=${{ text, setText, busy, error: castErr, clearError: () => setCastErr(null), overcast, setOvercast }} />
       <div class="run-body">
         <div class="stream-wrap" ref=${wrap} onScroll=${onScroll} aria-live="polite" aria-busy=${liveRun.loading || ACTIVE.has(status) ? 'true' : 'false'} aria-label="Run output">
-          ${run ? html`<${RunStream} run=${run} events=${liveRun.events} streaming=${ACTIVE.has(status)} waiting=${phaseText}
+          ${run && !fresh ? html`<${RunStream} run=${run} events=${liveRun.events} history=${liveRun.history} streaming=${ACTIVE.has(status)} waiting=${phaseText}
               onRetry=${() => recast(false)} onCastAnyway=${() => recast(true)} onResume=${resumeQueue} onFree=${freeGpu} />`
             : liveRun.loading ? html`<p class="sys-note">Shuffling…</p>`
             : liveRun.error ? html`<${ErrorCard} error=${liveRun.error} onRetry=${() => location.reload()} />`
             : html`<div class="first-cast">
-                <h2>Nothing cast yet</h2>
+                <h2>${fresh ? 'A fresh chat' : 'Nothing cast yet'}</h2>
                 <p>Pick a card from your hand, give it a job, and watch it run on your own computer.</p>
                 ${selected ? html`<button type="button" class="suggest" onClick=${() => { setText(suggestFor(selected)); document.getElementById('prompt')?.focus(); }}>
                   <span>Try with ${selected.name}</span><q>${suggestFor(selected)}</q></button>` : null}
@@ -462,6 +474,7 @@ export default function Table() {
 
     <div class="side">
       <${ManaPool} budget=${gpu?.budget} queue=${queue} loaded=${gpu?.loaded ?? []} preview=${preview} />
+      ${selected ? html`<${MemoryPanel} agent=${selected} chatRunId=${chatRunId} />` : null}
       <${OnDeck} queue=${queue} />
       <${Alerts} />
       <${RecentReplays} />

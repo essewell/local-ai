@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS file_versions (
   undone_at TEXT, created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_fv_path ON file_versions(path, created_at);
+CREATE TABLE IF NOT EXISTS memories (
+  id TEXT PRIMARY KEY, agent_id TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL, deleted_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_memories_agent ON memories(agent_id);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
@@ -61,6 +65,9 @@ export function openDb(dataDir) {
   // Added later: existing databases get the columns, old rows stay NULL and are computed on read.
   const fvCols = db.prepare('PRAGMA table_info(file_versions)').all().map((c) => c.name);
   for (const c of ['added', 'removed']) if (!fvCols.includes(c)) db.exec(`ALTER TABLE file_versions ADD COLUMN ${c} INTEGER`);
+  // thread_id is the first run of a conversation; a run that isn't a reply has none.
+  if (!db.prepare('PRAGMA table_info(runs)').all().some((c) => c.name === 'thread_id')) db.exec('ALTER TABLE runs ADD COLUMN thread_id TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_runs_thread ON runs(thread_id)');
   const cache = new Map();
   const stmt = (sql) => cache.get(sql) ?? cache.set(sql, db.prepare(sql)).get(sql);
   const plain = (row) => (row ? { ...row } : row);
