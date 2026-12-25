@@ -23,6 +23,7 @@ The model is a 4 to 7 GB download, and Ollama about 2 GB more if you don't have 
 | View | What it does |
 |---|---|
 | **Table** | Pick a card, type, and watch the answer appear. Reply to keep talking, and tell it what to remember about you. |
+| **Page Maker** | Say what you want and get a little web page or game, then ask for changes. It runs locked in a box. |
 | **Agents** | Make your own cards: name, personality, model and the tools they may use. |
 | **Arena** | Give two cards the same task and vote for the better answer. |
 | **Experiments** | Let cards debate, play tic-tac-toe or write a story together. |
@@ -40,7 +41,7 @@ That's a bug. [Tell us what happened](https://github.com/essewell/local-ai/issue
 
 - The app listens on **your computer only** (127.0.0.1) and refuses requests from web pages you visit.
 - Cards can only touch the `workspace` folder. They have **no way to run programs or reach the internet**.
-- What a model writes is shown as plain text and never run.
+- What a model writes is shown as plain text and never run. The one exception is Page Maker, whose pages run in a sandboxed frame that can't reach the app, your files or the internet.
 
 ## For developers
 

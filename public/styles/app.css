@@ -516,3 +516,5 @@ fieldset.speed label:has(input:focus-visible) { outline: 2px solid var(--teal-l)
 .memory-offers { display: grid; gap: var(--sp-2); }
 .memory .linkish { justify-self: start; font-size: var(--t-sm); }
 .memory p.note[role='status'] { display: flex; align-items: center; gap: var(--sp-2); }
+
+.bar nav a { white-space: nowrap; }

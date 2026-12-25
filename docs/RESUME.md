@@ -12,7 +12,7 @@ skill for UI. Plan: Notion page "local-ai public release: build plan".
 | step2-desktop | #3 | done, CI green (builds and launches the installed app) |
 | step3-setup | #4 | done: `src/setup.js`, `public/js/views/setup.js`; real run at 56 tok/s on the 4070 SUPER |
 | step4-chat | #5 | done: reply threads, `src/memory.js`, options drawer |
-| step5-pagemaker | | page maker |
+| step5-pagemaker | #6 | done: `src/pages.js`, `public/js/views/pages.js` |
 | step6-agents | | more cards and tools, games and bench fixes |
 
 ## Working on it
