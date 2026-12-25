@@ -6,7 +6,7 @@ SpudDeck runs on your computer. It has no account, no analytics, no ads and no c
 
 Everything stays on your computer:
 
-- **A database** (`data` folder): your agents, what you typed, what the models answered, arena votes, experiment and speed-test results, and earlier versions of files that agents changed.
+- **A database** (`data` folder): your agents, what you typed, what the models answered, arena votes, anything you asked a card to remember, experiment and speed-test results, and earlier versions of files that agents changed.
 - **The workspace** (`workspace` folder): the only folder agents can read and write.
 - **Your browser's local storage:** small preferences, such as sound on or off and which card you picked.
 

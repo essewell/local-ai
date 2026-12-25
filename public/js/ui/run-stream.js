@@ -17,8 +17,8 @@ export function useStickToBottom(ref, dep) {
 }
 
 function Task({ prompt }) {
-  if (prompt.length <= PROMPT_PREVIEW_CHARS) return html`<p class="task"><span>Task from you</span> <b>${prompt}</b></p>`;
-  return html`<div class="task"><span>Task from you</span>
+  if (prompt.length <= PROMPT_PREVIEW_CHARS) return html`<p class="task"><span>You</span> <b>${prompt}</b></p>`;
+  return html`<div class="task"><span>You</span>
     <details><summary>${prompt.slice(0, PROMPT_PREVIEW_CHARS)}… (${prompt.length.toLocaleString()} chars)</summary><pre>${prompt}</pre></details>
   </div>`;
 }
@@ -111,10 +111,11 @@ function TextBlock({ text, cursor }) {
   return paras.map((p, i) => html`<p class="out">${p}${cursor && i === paras.length - 1 ? html`<span class="cursor" aria-hidden="true"></span>` : null}</p>`);
 }
 
-export function RunStream({ run, events, streaming, onRetry, onCastAnyway, onResume, onFree, waiting }) {
+export function RunStream({ run, events, history = [], streaming, onRetry, onCastAnyway, onResume, onFree, waiting }) {
   const dg = useMemo(() => digest(events), [events]);
   const lastIdx = dg.blocks.length - 1;
   return html`<div class="stream">
+    ${history.map((t) => html`<div class="turn" key=${t.id}><${Task} prompt=${t.prompt} />${t.output ? html`<${TextBlock} text=${t.output} />` : null}</div>`)}
     ${run?.prompt ? html`<${Task} prompt=${run.prompt} />` : null}
     ${dg.blocks.map((b, i) => {
       const isLast = i === lastIdx;
@@ -130,7 +131,7 @@ export function RunStream({ run, events, streaming, onRetry, onCastAnyway, onRes
       return html`<p class="sys-note">${b.text}</p>`;
     })}
     ${streaming && lastIdx < 0 ? html`<p class="sys-note">${waiting ?? 'Waiting for the first token…'}</p>` : null}
-    ${dg.truncated ? html`<p class="sys-note sys-warn">Cut off at the output cap. Ask for something shorter, or raise the cap.</p>` : null}
+    ${dg.truncated ? html`<p class="sys-note sys-warn">It hit the length limit and stopped there. Reply "go on" for the rest.</p>` : null}
     ${dg.error && dg.error.code === 'STOPPED' ? html`<p class="sys-note">Stopped. Everything it said before the stop is kept.</p>` : null}
     ${dg.error && dg.error.code !== 'STOPPED' ? html`<${ErrorCard} error=${dg.error} onRetry=${onRetry} onCastAnyway=${onCastAnyway} onResume=${onResume} onFree=${onFree} />` : null}
   </div>`;

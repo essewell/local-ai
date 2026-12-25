@@ -79,12 +79,13 @@ export function createOllama(baseUrl = config.ollamaUrl) {
     },
 
     // Yields parsed NDJSON chunks. Throws LabError on OOM, missing model, idle stall or a stream that ends without done.
-    async *chat({ model, messages, tools, numCtx, numPredict = config.defaultNumPredict, temperature, think, signal }) {
+    async *chat({ model, messages, tools, numCtx, numPredict = config.defaultNumPredict, temperature, think, format, signal }) {
       const options = { num_ctx: numCtx, num_predict: numPredict };
       if (temperature != null) options.temperature = temperature;
       const body = { model, messages, stream: true, keep_alive: config.keepAlive, options };
       if (tools?.length) body.tools = tools;
       if (think != null) body.think = think;
+      if (format) body.format = format;
 
       const idle = new AbortController();
       let idleTimer;

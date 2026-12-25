@@ -15,6 +15,7 @@ import { createArena } from './arena.js';
 import { createExperiments } from './experiments.js';
 import { createBench } from './bench.js';
 import { createSetup } from './setup.js';
+import { createMemory } from './memory.js';
 import { createRouter, createHandler, sseRoute } from './http.js';
 import { TOOL_NAMES } from './tools.js';
 
@@ -27,7 +28,8 @@ export function createApp(overrides = {}) {
   const queue = createGpuQueue({ ollama, gpu, models, bus });
   const sandbox = createSandbox({ db, bus, root: overrides.workspaceDir ?? config.workspaceDir });
   const agents = createAgents({ db });
-  const runs = createRuns({ db, bus, queue, ollama, sandbox, agents, models });
+  const memory = createMemory({ db, ollama, queue, agents });
+  const runs = createRuns({ db, bus, queue, ollama, sandbox, agents, models, memory });
   const arena = createArena({ db, bus, runs, agents, queue });
   const experiments = createExperiments({ db, bus, runs, agents, queue, sandbox });
   const bench = createBench({ db, bus, queue, ollama, models, gpu });
@@ -66,6 +68,10 @@ export function createApp(overrides = {}) {
   r.get('/api/run', ({ query }) => runs.get(need(query.id, 'id')));
   r.post('/api/runs', ({ body }) => runs.start(body));
   r.post('/api/runs/stop', ({ query }) => runs.stop(need(query.id, 'id')));
+  r.get('/api/memories', ({ query }) => memory.list(need(query.agent, 'agent')));
+  r.post('/api/memories', ({ body }) => memory.add(need(body.agentId, 'agentId'), body.text));
+  r.post('/api/memories/delete', ({ query }) => memory.remove(need(query.id, 'id')));
+  r.post('/api/memories/suggest', ({ body }) => memory.suggest(need(body.runId, 'runId')));
 
   r.post('/api/gpu/free', () => queue.freeGpu());
   r.post('/api/gpu/resume', () => queue.resume());

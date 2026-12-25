@@ -134,11 +134,12 @@ export async function runChat({ ollama, model, numCtx, messages, toolNames = [],
   return { text: finalText, totals, messages: convo };
 }
 
-export function systemPrompt(agent, tools = JSON.parse(agent.tools || '[]')) {
+export function systemPrompt(agent, tools = JSON.parse(agent.tools || '[]'), memories = []) {
   const toolLine = tools.length
     ? `You can use these tools: ${tools.join(', ')}. File tools only see a sandbox workspace folder; paths are relative like "notes/plan.md".`
     : 'You have no tools; just answer.';
-  return `You are ${agent.name}. ${agent.personality}\n\n${toolLine}\nKeep answers focused and fun. This is a playful local lab, not real work.`;
+  const known = memories.length ? `\n\nWhat you remember about the person you're talking to:\n${memories.map((m) => `- ${m.text}`).join('\n')}` : '';
+  return `You are ${agent.name}. ${agent.personality}${known}\n\n${toolLine}\nKeep answers focused and fun. This is a playful local lab, not real work.`;
 }
 
 export function finishRun(db, runId, fields) {

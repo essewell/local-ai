@@ -22,7 +22,7 @@ The model is a 4 to 7 GB download, and Ollama about 2 GB more if you don't have 
 
 | View | What it does |
 |---|---|
-| **Table** | Pick a card, type, and watch the answer appear. Stop it any time. |
+| **Table** | Pick a card, type, and watch the answer appear. Reply to keep talking, and tell it what to remember about you. |
 | **Agents** | Make your own cards: name, personality, model and the tools they may use. |
 | **Arena** | Give two cards the same task and vote for the better answer. |
 | **Experiments** | Let cards debate, play tic-tac-toe or write a story together. |
