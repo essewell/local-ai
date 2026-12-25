@@ -9,8 +9,8 @@ skill for UI. Plan: Notion page "local-ai public release: build plan".
 | Branch | PR | State |
 |---|---|---|
 | step0-public-ready | #1 | done earlier |
-| step2-desktop | | Electron shell + installer |
-| step3-setup | | first-run setup, hardware, model pick |
+| step2-desktop | #3 | done, CI green (builds and launches the installed app) |
+| step3-setup | #4 | done: `src/setup.js`, `public/js/views/setup.js`; real run at 56 tok/s on the 4070 SUPER |
 | step4-chat | | reply + memory, plain words |
 | step5-pagemaker | | page maker |
 | step6-agents | | more cards and tools, games and bench fixes |
@@ -20,3 +20,4 @@ skill for UI. Plan: Notion page "local-ai public release: build plan".
 - `npm test` (fake Ollama). `npm run dev:fake` for UI work.
 - `cd desktop; npm install; node node_modules/electron/install.js; npm run dist; npm run shot [script.mjs]`
 - Models already on this PC: gemma4:12b-it-qat, gemma4:e2b (older tag), gemma3:4b, qwen3.5 small ones. Check free RAM first.
+- Setup UI without models: `$env:FAKE_BLANK=1; npm run dev:fake`.

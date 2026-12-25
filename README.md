@@ -8,29 +8,15 @@ With a model that runs on your computer, what you type stays on it. See the [pri
 
 ## Where it's at
 
-SpudDeck is early. There's **no installer yet**, so setting it up takes a few minutes and one window where you paste commands. It works best on a Windows PC with an NVIDIA graphics card with 12 GB of memory. Other computers aren't properly supported yet.
+SpudDeck is early. It works best on a Windows PC with an NVIDIA graphics card with 12 GB of memory. Without one it runs on the processor, which is slower and needs at least 8 GB of memory. Mac isn't packaged yet.
 
-## Set it up on Windows
+## Install on Windows
 
-1. Install **Node.js** (version 24.4 or newer) from [nodejs.org](https://nodejs.org). Accept the defaults.
-2. Install **Ollama**, the free program that runs the models, from [ollama.com/download](https://ollama.com/download).
-3. On this page, click the green **Code** button, then **Download ZIP**. Right-click the downloaded file and choose **Extract All**.
-4. Open the extracted folder. Click the address bar at the top of the window, type `powershell` and press Enter. A blue or black window opens.
-5. Paste this and press Enter. It downloads a model (about 4.3 GB), Google's [Gemma](https://ai.google.dev/gemma), under Gemma's own licence:
+1. Download `SpudDeck-Setup` from the [Releases page](https://github.com/essewell/local-ai/releases) and open it. (No release yet? See [For developers](#for-developers).)
+2. Windows may say **"Windows protected your PC"**. Click **More info**, then **Run anyway**. [Why that happens](docs/INSTALL.md).
+3. Follow the setup screen. It checks your computer, helps you get Ollama (the free program that runs the models), downloads a [Gemma](https://ai.google.dev/gemma) model that fits, and deals your first cards.
 
-```powershell
-ollama pull gemma4:e2b-it-qat
-```
-
-6. Then paste this and press Enter:
-
-```powershell
-npm start
-```
-
-7. Open <http://127.0.0.1:4870> in your browser. Pick a card, type something and press **Cast**.
-
-Leave that window open while you use SpudDeck. Close it to stop.
+The model is a 4 to 7 GB download, and Ollama about 2 GB more if you don't have it.
 
 ## What's in it
 
@@ -60,6 +46,12 @@ That's a bug. [Tell us what happened](https://github.com/essewell/local-ai/issue
 
 There are no dependencies and no build step.
 
+With Node 24.4 or newer: `npm start`, then open <http://127.0.0.1:4870>. The desktop app and its installer:
+
+```powershell
+cd desktop; npm install; node node_modules/electron/install.js; npm run dist
+```
+
 ```powershell
 npm test          # node --test against a fake Ollama; no graphics card needed
 npm run dev:fake  # the app with fake models and a fake 12 GB card, port 4871
@@ -79,7 +71,7 @@ The app was first called local-ai. The old `LOCAL_AI_*` settings and an existing
 
 ### How it fits models into memory
 
-One queue runs one model at a time. Before each load it estimates weights, context cache and overhead against the card's memory, and uses measured numbers once a model has been benched. It talks to Ollama's native API with `num_ctx` set on every call.
+One queue runs one model at a time. Before each load it estimates weights, context cache and overhead against the graphics card's memory (or system memory when there is no usable card), and uses measured numbers once a model has been benched. It talks to Ollama's native API with `num_ctx` set on every call.
 
 ### Measured on an RTX 4070 SUPER (12 GB), Ollama 0.40.14
 
